@@ -14,7 +14,7 @@ const lab = css({
   display: 'flex',
   flexDir: 'column',
   gap: '1px',
-  '& .inset': { background: 'read', p: '22px 24px 26px', fontSize: '18px', lineHeight: 1.6, color: 'body' },
+  '& .inset': { background: 'read', p: '22px 24px 26px', fontSize: '18px', lineHeight: 1.6, color: 'body', '& > p + p': { mt: '0.75em' } },
   '& .small': { fontSize: '15px', lineHeight: 1.5 },
   '& .muted': { color: 'mute2' },
 });

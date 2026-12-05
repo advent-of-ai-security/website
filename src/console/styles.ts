@@ -84,6 +84,7 @@ export const key = cva({
     '&:hover::before': { opacity: 1 },
     _active: { transform: 'translateY(2px)', background: 'readout', transitionDuration: '.06s' },
     _focusVisible: { outline: '3px solid {colors.ink}', outlineOffset: '-6px' },
+    _disabled: { cursor: 'default', color: 'mute', transform: 'none', _before: { display: 'none' } },
     '& [data-num]': { display: 'inline-block', transition: 'transform .35s {easings.out}' },
     '&:hover [data-num]': { transform: 'translateX(4px)' },
     '& [data-arrow]': { flex: 'none', transition: 'transform .3s {easings.out}' },
@@ -98,6 +99,7 @@ export const key = cva({
         background: 'yellow',
         _before: { background: glow('#F2D048', 'rgba(242,208,72,0)') },
         _active: { background: 'yellowDown' },
+        _disabled: { background: 'inert' },
         '& [data-label]': { color: 'yellowInk' },
       },
       locked: {
@@ -125,6 +127,7 @@ export const key = cva({
       true: { display: 'inline-flex', alignItems: 'center', gap: '10px', minH: '44px', px: '14px', borderRadius: '2px', fontSize: '15px', boxShadow: 'inset 0 0 0 1px {colors.seam}' },
     },
   },
+  compoundVariants: [{ tone: 'dark', outline: true, css: { boxShadow: 'inset 0 0 0 1px {colors.screenMute}' } }],
   defaultVariants: { tone: 'plain' },
 });
 
@@ -191,6 +194,7 @@ export const field = css({
   fontSize: '15px',
   lineHeight: 1.5,
   caretColor: '{colors.ink}',
+  _placeholder: { color: 'mute' },
 });
 export const out = css({ maxW: '78ch', fontSize: '18px', lineHeight: 1.65, whiteSpace: 'pre-wrap' });
 export const hit = css({ p: '1px 4px', color: 'pink', background: 'rgba(255,107,114,.2)', animation: 'hit .7s {easings.out}' });
