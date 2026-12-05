@@ -30,7 +30,7 @@ export const doors2026: DoorInfo[] = [
   {
     n: '03',
     title: 'Excessive Agency',
-    blurb: 'The model holds more tools, permissions or autonomy than its task needs.',
+    blurb: 'The agent holds more tools, rights or freedom than its task needs.',
     glyph: '<circle cx="6" cy="14" r="3"/><path d="M9 14h6M15 14l7-8M15 14l7 8M15 14h8"/>',
     date: dec(2026, 6),
   },
@@ -91,7 +91,7 @@ export const recap2025 = [
   { n: '03', title: 'Supply Chain', blurb: 'Models, adapters and datasets arrive from sources nobody verified.', now: 4 },
   { n: '04', title: 'Data and Model Poisoning', blurb: 'Tampered training or retrieval data plants behaviour that waits for a trigger.', now: 5 },
   { n: '05', title: 'Improper Output Handling', blurb: 'Model output is passed to a browser, shell or database without checks.', now: 10 },
-  { n: '06', title: 'Excessive Agency', blurb: 'The model holds more tools, permissions or autonomy than its task needs.', now: 3 },
+  { n: '06', title: 'Excessive Agency', blurb: 'The agent holds more tools, rights or freedom than its task needs.', now: 3 },
   { n: '07', title: 'System Prompt Leakage', blurb: 'Secrets and rules written into the prompt can be read back out. Renamed in 2026.', now: 8 },
   { n: '08', title: 'Vector and Embedding Weaknesses', blurb: 'Similarity search decides what the model sees, and it can be steered.', now: 9 },
   { n: '09', title: 'Misinformation', blurb: 'Confident, wrong output gets trusted and acted on.', now: 7 },
