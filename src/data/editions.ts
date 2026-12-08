@@ -37,7 +37,7 @@ export const doors2026: DoorInfo[] = [
   {
     n: '04',
     title: 'Supply Chain',
-    blurb: 'Models, adapters and datasets arrive from sources nobody verified.',
+    blurb: 'Models, packages and tools can change after you checked them.',
     glyph: '<rect x="2" y="10" width="11" height="8" rx="4"/><rect x="15" y="10" width="11" height="8" rx="4"/><path d="M10 14h8"/>',
     date: dec(2026, 9),
   },
