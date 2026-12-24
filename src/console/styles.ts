@@ -195,6 +195,7 @@ export const field = css({
   lineHeight: 1.5,
   caretColor: '{colors.ink}',
   _placeholder: { color: 'mute' },
+  '&:is(input)': { minH: 0, flex: 'none' },
 });
 export const out = css({ maxW: '78ch', fontSize: '18px', lineHeight: 1.65, whiteSpace: 'pre-wrap' });
 export const hit = css({ p: '1px 4px', color: 'pink', background: 'rgba(255,107,114,.2)', animation: 'hit .7s {easings.out}' });
