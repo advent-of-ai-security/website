@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Connected Door — Advent of AI Security</title>
+  <rect x="64" y="48" width="384" height="416" rx="32" fill="#16181D"/>
+  <rect x="96" y="80" width="320" height="352" fill="#F9FAFC"/>
+  <path fill="#E2E7ED" d="M96 80 208 128V384L96 432Z"/>
+  <rect x="160" y="240" width="32" height="32" fill="#16181D"/>
+  <path fill="none" stroke="#16181D" stroke-width="24" d="M344 152 272 264 344 360M272 264H360"/>
+  <path fill="#16181D" d="M320 128H368V176H320ZM336 240H384V288H336ZM320 336H368V384H320Z"/>
+  <rect x="240" y="232" width="64" height="64" fill="#E2B714"/>
+</svg>

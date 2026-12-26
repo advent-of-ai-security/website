@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>A Shackle — Advent of AI Security</title>
+  <path fill="#16181D" fill-rule="evenodd" d="M128 248 216 64H296L384 248H320L296 200H216L192 248ZM240 128 224 168H288L272 128Z"/>
+  <rect x="96" y="232" width="320" height="216" rx="32" fill="#16181D"/>
+  <rect x="128" y="264" width="256" height="152" fill="#E2E7ED"/>
+  <path fill="#16181D" d="M256 280a32 32 0 0 1 24 53v43h-48v-43a32 32 0 0 1 24-53Z"/>
+</svg>

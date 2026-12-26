@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Shield — Advent of AI Security</title>
+  <rect x="244" y="404" width="24" height="38" fill="#23262C"/>
+  <rect x="258" y="404" width="10" height="38" fill="#16181D"/>
+  <path fill="#F9FAFC" d="M236 434h40l44 18-4 10-42-16h-36l-42 16-4-10Z"/>
+  <path fill="#D5DBE3" d="M258 434h18l44 18-4 10-42-16h-16Z"/>
+  <path fill="#F9FAFC" d="M112 96h288q16 0 14 16l-18 120c-11 75-71 143-128 182q-12 8-24 0c-57-39-117-107-128-182L98 112q-2-16 14-16Z"/>
+  <path fill="#D5DBE3" d="M334 96h66q16 0 14 16l-18 120c-11 75-71 143-128 182q-12 8-24 0l72-76 34-162Z"/>
+  <path fill="#23262C" d="M151 152h210q10 0 9 11l-13 82c-8 44-47 91-93 126q-8 6-16 0c-46-35-85-82-93-126l-13-82q-1-11 9-11Z"/>
+  <path fill="#16181D" d="m151 220 105 26 105-26-4 25c-8 44-47 91-93 126q-8 6-16 0c-46-35-85-82-93-126Z"/>
+  <path fill="#3A3F48" d="M151 152h31l-36 38-4-27q-1-11 9-11Z"/>
+  <rect x="180" y="214" width="56" height="12" rx="2" fill="#E2B714"/>
+  <rect x="276" y="214" width="56" height="12" rx="2" fill="#F9FAFC"/>
+  <g transform="rotate(-12 188 100)">
+    <path fill="#D8343A" d="M152 100c7-30 18-50 37-50 23 0 42 17 51 38l-13 9c-7-15-17-26-22-20l8 26Z"/>
+    <path fill="#B3242A" d="M189 50c23 0 42 17 51 38l-13 9c-7-15-17-26-22-20l8 26h-20c-10-21-14-40-4-53Z"/>
+    <rect x="148" y="96" width="70" height="20" rx="6" fill="#F9FAFC"/>
+    <circle cx="239" cy="94" r="12" fill="#F9FAFC"/>
+  </g>
+</svg>

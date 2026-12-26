@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Winking Robot — Advent of AI Security</title>
+  <g fill="#E2E7ED" stroke="#16181D" stroke-width="24">
+    <path d="M104 256H64V336H104M408 256H448V336H408"/>
+    <rect x="104" y="144" width="304" height="304" rx="40" fill="#F9FAFC"/>
+  </g>
+  <rect x="136" y="208" width="240" height="192" fill="#23262C"/>
+  <rect x="168" y="256" width="48" height="48" fill="#F9FAFC"/>
+  <rect x="280" y="272" width="64" height="32" fill="#E2B714"/>
+  <path d="M216 336 232 360H280L296 336" fill="none" stroke="#F9FAFC" stroke-width="16"/>
+  <g transform="rotate(-20 192 136)" stroke="#16181D" stroke-width="16" stroke-linejoin="round">
+    <path d="M136 128 160 96 112 112 104 88 184 48Q200 40 208 64L248 128Z" fill="#D8343A"/>
+    <rect x="128" y="128" width="128" height="40" rx="8" fill="#F9FAFC"/>
+    <circle cx="104" cy="96" r="24" fill="#F9FAFC"/>
+  </g>
+</svg>

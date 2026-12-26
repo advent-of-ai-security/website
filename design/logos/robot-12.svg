@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Sentinel — Advent of AI Security</title>
+  <rect x="224" y="384" width="64" height="48" fill="#23262C"/>
+  <rect x="408" y="208" width="40" height="96" fill="#B9C0CA"/>
+  <path fill="#B9C0CA" d="M384 136a32 32 0 0 1 32 32v192a32 32 0 0 1-32 32Z"/>
+  <path fill="#F9FAFC" d="M96 136h288v256H96a32 32 0 0 1-32-32V168a32 32 0 0 1 32-32Z"/>
+  <rect x="64" y="216" width="352" height="64" fill="#23262C"/>
+  <rect x="160" y="232" width="48" height="32" fill="#E2B714"/>
+  <g transform="rotate(-12 160 136)">
+    <path fill="#D8343A" d="M132 128c9-29 20-44 34-42 15 2 27 14 38 30l-12 5-14-16 4 27Z"/>
+    <path fill="#B3242A" d="M166 86c-6 10-5 28 7 44l9 2-4-27 14 16 12-5c-11-16-23-28-38-30Z"/>
+    <rect x="130" y="126" width="56" height="16" rx="3" fill="#FFFFFF"/>
+    <circle cx="204" cy="120" r="10" fill="#FFFFFF"/>
+  </g>
+</svg>

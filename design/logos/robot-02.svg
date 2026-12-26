@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Antenna Hat Robot — Advent of AI Security</title>
+  <path d="M320 112V168" fill="none" stroke="#16181D" stroke-width="24"/>
+  <g fill="#E2E7ED" stroke="#16181D" stroke-width="24">
+    <path d="M104 280H64V360H104M408 280H448V360H408"/>
+    <rect x="104" y="168" width="304" height="304" rx="40"/>
+  </g>
+  <rect x="136" y="232" width="240" height="192" fill="#23262C"/>
+  <path d="M168 280H216V328H168ZM296 280H344V328H296Z" fill="#F9FAFC"/>
+  <path d="M216 360 232 384H280L296 360" fill="none" stroke="#F9FAFC" stroke-width="16"/>
+  <g stroke="#16181D" stroke-width="16" stroke-linejoin="round">
+    <path d="M280 96 304 48Q312 32 336 40L408 64Q440 80 440 120V184H408V128Q408 104 376 104L384 120Z" fill="#D8343A"/>
+    <rect x="264" y="96" width="128" height="40" rx="8" transform="rotate(12 328 116)" fill="#F9FAFC"/>
+    <circle cx="424" cy="192" r="24" fill="#F9FAFC"/>
+  </g>
+</svg>

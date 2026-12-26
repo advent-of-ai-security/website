@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Calendar Keyhole</title>
+  <rect x="64" y="80" width="384" height="368" rx="32" fill="#E2E7ED" stroke="#16181D" stroke-width="32"/>
+  <path d="M160 48V112M352 48V112M80 176H432" fill="none" stroke="#16181D" stroke-width="32"/>
+  <path d="M256 224A56 56 0 0 1 288 326L304 384H208L224 326A56 56 0 0 1 256 224Z" fill="#16181D"/>
+</svg>

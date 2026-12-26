@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Longcap Robot — Advent of AI Security</title>
+  <g stroke="#16181D" stroke-width="14" stroke-linejoin="round">
+    <path d="M151 270C113 265 112 331 157 334L171 304Z" fill="#E2E7ED"/>
+    <path d="M343 248C381 232 398 292 365 309L345 285Z" fill="#E2E7ED"/>
+    <path d="M143 213C135 172 159 150 205 144L280 137C324 133 346 153 354 196L379 365C388 422 360 452 305 460C226 473 173 452 164 400Z" fill="#F9FAFC"/>
+    <path d="M174 230C170 201 185 185 213 181L285 173C313 170 328 187 333 220L352 355C358 397 333 417 283 425C227 433 194 415 188 378Z" fill="#23262C" stroke-width="10"/>
+    <path d="M145 190C151 130 169 88 208 60C248 30 280 30 312 47C375 79 405 141 415 212C424 268 396 312 398 350C399 378 418 404 437 424L422 449C382 416 364 378 369 335C376 278 356 230 320 195Z" fill="#D8343A"/>
+  </g>
+  <path d="M313 58C374 110 399 188 388 256C384 279 378 302 378 321C373 271 354 227 320 195L291 182C329 172 352 152 346 126C341 102 329 78 313 58Z" fill="#B3242A"/>
+  <path d="M142 177C194 177 263 161 313 146C329 142 338 149 343 163L352 188C357 202 352 211 338 215C279 233 205 245 157 239C143 237 138 230 136 217L132 195C131 185 134 180 142 177Z" fill="#F9FAFC" stroke="#16181D" stroke-width="14" stroke-linejoin="round"/>
+  <g transform="rotate(-7 265 299)">
+    <ellipse cx="222" cy="293" rx="32" ry="49" fill="#F9FAFC"/>
+    <ellipse cx="304" cy="286" rx="32" ry="52" fill="#F9FAFC"/>
+    <ellipse cx="234" cy="291" rx="18" ry="29" fill="#16181D"/>
+    <ellipse cx="316" cy="284" rx="18" ry="30" fill="#16181D"/>
+    <circle cx="229" cy="281" r="8" fill="#F9FAFC"/>
+    <circle cx="311" cy="274" r="8" fill="#F9FAFC"/>
+  </g>
+  <g fill="#FFC2C5">
+    <ellipse cx="215" cy="363" rx="13" ry="9" transform="rotate(-7 215 363)"/>
+    <ellipse cx="330" cy="348" rx="11" ry="8" transform="rotate(-7 330 348)"/>
+  </g>
+  <path d="M246 369C263 388 290 386 307 363" fill="none" stroke="#F9FAFC" stroke-width="14" stroke-linecap="round"/>
+  <path d="M420 419C428 410 441 412 447 419C462 418 472 429 471 442C480 453 476 467 466 473C462 485 447 490 436 483C422 486 411 477 411 465C400 455 404 440 413 434C412 428 415 423 420 419Z" fill="#F9FAFC" stroke="#16181D" stroke-width="12" stroke-linejoin="round"/>
+</svg>

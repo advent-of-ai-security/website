@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Open Door, Protected Lesson</title>
+  <rect x="64" y="48" width="384" height="416" rx="32" fill="#16181D"/>
+  <rect x="96" y="80" width="320" height="352" fill="#23262C"/>
+  <path d="M256 176 320 152 384 176V264Q384 320 320 352 256 320 256 264Z" fill="#F9FAFC"/>
+  <path d="M96 80 224 128V464L96 416Z" fill="#E2E7ED"/>
+  <rect x="176" y="256" width="24" height="48" fill="#16181D"/>
+</svg>

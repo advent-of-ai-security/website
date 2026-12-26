@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Terminal Guard</title>
+  <rect x="32" y="64" width="448" height="384" rx="32" fill="#16181D"/>
+  <rect x="64" y="96" width="384" height="320" fill="#F9FAFC"/>
+  <path d="M112 160L192 240L112 320L88 296L144 240L88 184Z" fill="#16181D"/>
+  <path d="M224 144H400V256L312 344L224 256ZM256 176V240L312 296L368 240V176Z" fill="#16181D" fill-rule="evenodd"/>
+  <rect x="112" y="352" width="64" height="32" fill="#E2B714"/>
+</svg>

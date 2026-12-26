@@ -1,0 +1,27 @@
+- [logo-01.svg](logo-01.svg) — Open Door, Protected Lesson: an open calendar door reveals a shield.
+- [logo-02.svg](logo-02.svg) — The Next Key: a square keypad marks the next lesson with one yellow key.
+- [logo-03.svg](logo-03.svg) — Twenty-Four Lessons, One Shield: 24 square keys form a shield, one for each day.
+- [logo-04.svg](logo-04.svg) — A Shackle: the letter A forms the shackle of a padlock.
+- [logo-05.svg](logo-05.svg) — Connected Door: an open door reveals connected AI nodes and one yellow key.
+- [logo-06.svg](logo-06.svg) — Advent Star Key: an advent star surrounds a yellow key with a lock keyhole.
+- [logo-07.svg](logo-07.svg) — AI Key Tiles: square keys form the letters AI inside a light console frame.
+- [logo-08.svg](logo-08.svg) — Calendar Keyhole: a calendar page has a large keyhole for the daily lesson.
+- [logo-09.svg](logo-09.svg) — Terminal Guard: a terminal prompt and shield connect practical lessons with security.
+- [logo-10.svg](logo-10.svg) — Gift Lock: a gift box combines an angular bow with a central lock keyhole.
+- [robot-01.svg](robot-01.svg) — Santa Robot: a friendly robot faces forward with a small Santa hat tilted on one side.
+- [robot-02.svg](robot-02.svg) — Antenna Hat Robot: a small Santa hat covers one side antenna, with the pom-pom hanging beside the head.
+- [robot-03.svg](robot-03.svg) — Winking Robot: one yellow eye forms a wink below a small, tilted Santa hat.
+- [robot-04.svg](robot-04.svg) — Longcap Robot: a tall, tilted monitor has bright eyes and a long Santa hat that hangs below its head.
+- [robot-05.svg](robot-05.svg) — Key Keeper Robot: a small robot waves and holds one yellow key inside a thick white sticker border.
+- [robot-06.svg](robot-06.svg) — Sidekick Robot: a head seen from one side has flat shading, a yellow antenna light, and a tooth grin.
+- [robot-07.svg](robot-07.svg) — Corner Cap Robot: large eyes and a broad smile fill a dark tile, with a red hat across the top-right corner.
+- [robot-08.svg](robot-08.svg) — Sentinel: a machined head has one scanning eye, a side grille, a short antenna, and a small tilted Santa hat.
+- [robot-09.svg](robot-09.svg) — Quiet Guardian: a silver android bust has a dark faceplate, thin eye lights, a small shoulder shield, and a tilted Santa hat.
+- [robot-10.svg](robot-10.svg) — Console Guardian: a precise keypad head has one yellow camera key, a vented side panel, two neck joints, and a small tilted Santa hat.
+- [robot-11.svg](robot-11.svg) — Key Guardian: robot-10 reduced to four square keys, one yellow eye key, a short neck, and a small corner hat.
+- [robot-12.svg](robot-12.svg) — Sentinel Mark: robot-08 reduced to a rounded head, one dark visor, one yellow eye, one ear block, and a small tilted hat.
+- [robot-13.svg](robot-13.svg) — Quiet Guardian Mark: robot-09 reduced to a smooth helmet, a dark faceplate, two thin eye bars, a short shoulder line, and a small hat.
+- [robot-14.svg](robot-14.svg) — Keyhole: a round helmet and trapezoid torso form a keyhole, with two ear discs, a dark visor, one yellow eye bar, and a small Santa hat.
+- [robot-15.svg](robot-15.svg) — Padlock: a padlock body forms the robot head, with an open shackle handle, an angled faceplate, one yellow eye bar, and a Santa hat hooked over the shackle.
+- [robot-16.svg](robot-16.svg) — Shield: a shield forms the helmet and faceplate, with one yellow eye bar, a short neck, a narrow shoulder arch, and a small Santa hat.
+- [door-robot.svg](door-robot.svg) — Christmas Visitor: a robot with a round, tilted head and a small Santa hat peeks around a plain door. One hand grips the edge beneath three round baubles.
