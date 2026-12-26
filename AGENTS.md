@@ -62,6 +62,26 @@ Use `<Section title="...">` for each part and `<Section title="Lab: ..." noPaddi
 ## Door Unlock Logic
 Doors unlock on UTC date comparison (`doorState` in `src/data/editions.ts`): `locked`, `today`, `open`. Locked 2026 doors hide their title and show a countdown. Override for development: `UNLOCK_ALL_DOORS=true` in `.env` or via `wrangler secret`.
 
+## Starting the 2027 Edition
+Unreleased doors are written in the private `advent-of-ai-security/content` repo, then moved here once every door is open. This repo is public, so never commit an unopened door to it. The `CONTENT_DEPLOY_KEY` secret and its read-only deploy key are still in place.
+
+Reconnect the content repo (#10 removed this wiring; its diff has the exact lines):
+1. Clone `content` next to this repo and add `2027/NN.mdx` and `2027/labs/` there.
+2. `src/content.config.ts`: add a `doors2027` collection with base `../content/2027`. Keep `doors2026` as it is.
+3. `panda.config.ts`: add `'../content/**/*.{ts,vue,mdx}'` to `include`, or styles used only in the new labs are missing.
+4. `astro.config.ts`: restore `vite: { resolve: { dedupe: ['vue', '@mlc-ai/web-llm'] } }`, because bare imports from outside this folder don't resolve otherwise. Add any new lab dependency here and to `package.json`.
+5. `.github/workflows/deploy.yml`: check out this repo to `website` and `content` to `content` (with `ssh-key`), then set the working directory of the install, build and deploy steps to `website`.
+
+Add the edition to the site:
+- `src/data/editions.ts`: add `doors2027` with titles, blurbs and dates. Titles and blurbs of locked doors are public in this file.
+- `src/pages/2027/[slug].astro`: copy from `2026/`. Point `src/pages/index.astro` at 2027 and give 2026 its own index page, as 2025 has.
+- Search for `2026` in `src/layouts/`, `src/components/` and `src/pages/` (edition switch, source link, home page text, share image text), and replace `public/og.png`.
+- `astro.config.ts`: add `/2027/` to the sitemap filter, so locked doors are not listed.
+
+A push to `content` does not deploy. Run the deploy workflow by hand (`workflow_dispatch`) after each content change.
+
+After the last door opens, move `2027/` into `src/content/2027/` and undo steps 2 to 5. Wait for CodeQL on that PR, since it scans the labs for the first time there. Merge and deploy it before removing `2027/` from `content`, or the live doors show "not published yet".
+
 ## Utilities Reference
 - `anchorize(title)` – URL-safe anchor IDs.
 - `startOfDayUTC(date)` – midnight UTC for date comparisons.
