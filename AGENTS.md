@@ -76,7 +76,7 @@ Add the edition to the site:
 - `src/data/editions.ts`: add `doors2027` with titles, blurbs and dates. Titles and blurbs of locked doors are public in this file.
 - `src/pages/2027/[slug].astro`: copy from `2026/`. Point `src/pages/index.astro` at 2027 and give 2026 its own index page, as 2025 has.
 - Search for `2026` in `src/layouts/`, `src/components/` and `src/pages/` (edition switch, source link, home page text, share image text), and replace `public/og.png`.
-- `astro.config.ts`: add `/2027/` to the sitemap filter, so locked doors are not listed.
+- `astro.config.ts`: add `/2027/` to the sitemap filter, so locked doors are not listed. Add the open doors in `src/pages/sitemap-doors.xml.ts`.
 
 A push to `content` does not deploy. Run the deploy workflow by hand (`workflow_dispatch`) after each content change.
 

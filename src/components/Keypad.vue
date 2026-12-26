@@ -76,7 +76,7 @@ const keypad = css({
   display: 'grid',
   gap: '1px',
   gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-  gridAutoRows: '150px',
+  gridAutoRows: 'minmax(168px, auto)',
   mdDown: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridAutoRows: 'minmax(112px, auto)' },
 });
 const enter = css({ gridColumn: '4 / 6', gridRow: '1 / 4', p: '22px 24px 26px', mdDown: { gridColumn: '1 / -1', gridRow: 'auto', order: -1, minH: '232px', p: '18px' } });
@@ -100,7 +100,7 @@ const lock = '<rect x="6" y="12" width="16" height="12" rx="2"/><path d="M10 12V
   <section :class="five">
     <div :class="cx(s.tile(), span3, hero)">
       <h1 :class="s.display">Ten doors into how LLM apps break.</h1>
-      <p :class="s.lede">One OWASP LLM Top 10 risk per door, a new one every two or three days from 1 December to Christmas Eve. Every door ends in a lab against a small language model running in your own browser.</p>
+      <p :class="s.lede">One OWASP LLM Top 10 risk per door. Every door ends in a lab against a small language model running in your own browser.</p>
     </div>
     <div :class="cx(s.tile({ tone: 'screen' }), span2, readout)" aria-hidden="true">
       <template v-if="hover">
@@ -172,7 +172,7 @@ const lock = '<rect x="6" y="12" width="16" height="12" rx="2"/><path d="M10 12V
       </p>
     </div>
     <a href="/2025" data-key :class="cx(s.key({ pad: true, row: true }), span2)">
-      <span :class="s.col"><span :class="s.h3">2025 edition</span><span :class="s.small">Last December's ten doors, all open, with what moved in the 2026 list.</span></span>
+      <span :class="s.col"><span :class="s.h3">2025 edition</span><span :class="s.small">The ten doors from December 2025, all open, with what moved in the 2026 list.</span></span>
       <svg data-arrow aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5" /></svg>
     </a>
   </section>
