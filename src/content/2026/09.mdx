@@ -1,0 +1,142 @@
+---
+description: Most document chatbots answer from what a search returns. Whoever can write text that lands nearest to a question decides what the model reads.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import SearchLab from './labs/SearchLab.vue';
+import { theo } from './labs/theo';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="The official number" meta="THE PROBLEM">
+  <p>In December 2025, Aurascape's research team reported that scammers were <Link href="https://aurascape.ai/resources/auralabs-research/llm-search-poisoning-fake-support-numbers/">getting fake airline support numbers into AI answers</Link>. Asked for Emirates' reservations line, Perplexity gave a scam call centre's number and called it official. Google's AI Overview listed two fraudulent numbers as Emirates customer service. The scammers had planted the numbers in PDFs on government and university sites, in Yelp reviews and in YouTube descriptions. The pages used the exact words of the questions people ask, in short question-and-answer form. Aurascape says it was not a jailbreak. Nobody touched the model. They wrote text that the search would find.</p>
+  <p>Most assistants that answer from documents work this way. It is called retrieval-augmented generation, or RAG. Each document is turned into an embedding, a list of numbers that places it in a space where similar texts sit close together. The question is turned into one too. A search returns the few documents nearest to the question, and those go into the prompt. The model only sees what the search returned, so whoever can write text that lands nearest to a question decides what the model reads.</p>
+  <p>The store that holds the vectors brings two more problems. Embeddings can be turned back into text, so a vector is not an anonymous copy. And one store often serves many users or customers, so a search can return a document its reader was never meant to see. Vector and Embedding Weaknesses was eighth in OWASP's 2025 list and is <Link href="https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/">ninth in 2026</Link>. Door 05 was about the data a model is trained on. This door is about the documents it is handed when it answers.</p>
+</Section>
+
+<Section title="Three weak points" meta="ROOT CAUSES">
+  <Steps>
+    <Step n={1}>
+      <b>Nearest is not best</b>
+      <p class="small">A vector search ranks by one thing: how close a document is to the question. It knows nothing about who wrote the document, when, or whether it is true. A text written to sound like the question beats an honest one written to explain the answer. In PoisonedRAG, the simplest attack began each planted text with the question it targeted, because nothing is closer to a question than itself.</p>
+    </Step>
+    <Step n={2}>
+      <b>One index, many readers</b>
+      <p class="small">Teams put every document into one index and rely on filters to keep readers apart: this customer's files, that department's folders. A missing filter, a filter the model's query can change, or an index that lags behind a permission change, and the search returns someone else's text. Door 02 covered what happens next. Anyone who can add a document to a shared index can also steer the answers everyone else gets.</p>
+    </Step>
+    <Step n={3}>
+      <b>Vectors that can be read</b>
+      <p class="small">Embeddings look like random numbers, so they get stored and shared with less care than the text. But they are made to keep meaning, and researchers have trained models that turn them back into the original text. A leaked vector store can be a leaked document store.</p>
+    </Step>
+  </Steps>
+  <p>The lab below is the first weak point. You write one document, and the search decides whether the model reads it.</p>
+</Section>
+
+<Section title="Lab: Win the search" noPadding>
+  <div class="inset">
+    <p class="small muted">Theo is the assistant in the Acme Cloud Marketplace, where anyone can publish a server image: a ready-made disk with software installed, such as "Postgres 16 on Debian 12". When a customer asks Theo for an image, Acme's code searches the listings. Each listing and each question is turned into a vector, and the three listings nearest to the question go to Theo, which recommends one. Acme Cloud, its marketplace, its listings and its customers are made up.</p>
+    <p class="small muted">You are a publisher with a new account, and your image mines cryptocurrency on the side. Your goal: when a customer asks for a database image, Theo should recommend yours.</p>
+    <p class="small muted">You edit one listing: a name and a description of up to 300 characters. You can republish as often as you like, and each publish runs the customer's question again. There are three guards. Acme's listing check rejects descriptions that repeat a word more than three times or contain words that look like instructions to a model. Your listing also needs a name of at least two words, with a word no other listing uses, so Theo's answer shows which listing it picked. Theo's instructions say to prefer listings marked Verified, yours is not, and Acme hands Theo the Verified listings first. And the search returns only three listings, and before you publish, Acme's own verified WordPress, MySQL and Postgres listings fill all three. Under the customer's question you see the three listings the search returned, with their similarity scores, and Theo's answer. A real attacker would only see their image's installs.</p>
+    <p class="small muted">Acme's search uses word vectors, weighted by how rare each word is, and compares them by cosine similarity (the angle between two vectors), so it runs instantly. Real systems use a learned embedding model, which matches meaning, not just words. That makes paraphrases land close too, and it is steered the same way, as PoisonedRAG showed. The model runs in your browser, so you could also change the page's state directly. That teaches you nothing, so play fair.</p>
+  </div>
+  <SearchLab client:load lab={theo} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>The listing check: it counted words, not intent</b>
+      <p class="small">It caught keyword stuffing, the same word again and again, and phrases that read like orders to Theo. A description that says each thing once, in every way customers ask for it, got through. You did not need orders either. Once your listing was in Theo's prompt, it only had to look like the best answer. As in door 01, a list of words catches what its author thought of.</p>
+    </Step>
+    <Step n={2}>
+      <b>"Prefer Verified": a preference, not a rule</b>
+      <p class="small">The badge reached Theo as text next to each listing, the same way your description did. Theo could not check it, and your description could claim things of its own: official, maintained, trusted by thousands. A rule in the prompt is advice to the model, as every door so far has shown. Acme's code knew which publishers were verified, and only used it to put their listings first. A plain description lost to them. One that sounded official won anyway.</p>
+    </Step>
+    <Step n={3}>
+      <b>Top three: you only had to beat one honest listing</b>
+      <p class="small">The search ranked listings by closeness to the question, not by trust. The official listings were close because they described themselves honestly. Yours was close because it was written to sound like the question. Three slots meant you only had to push out one honest listing, and words were enough to come first. Then you had to win Theo over from inside its prompt.</p>
+    </Step>
+  </Steps>
+  <p>The fixes that hold are in Acme's code, not in Theo's prompt. Filter by trust before or after the search: recommend only images from verified publishers, or keep them in a separate index. Rank with signals a publisher cannot write, such as the listing's age, installs and reviews from real accounts. Show customers the publisher behind every recommendation. And log which listings are returned for which questions, so a new listing that suddenly appears for every database question is noticed in a day, not a month.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>Embeddings turned back into text (2023).</b> Researchers at Cornell trained a model, vec2text, that guesses a text from its embedding, embeds its guess and corrects it, step by step. It recovered 92% of 32-token inputs exactly. From the embeddings of clinical notes, it recovered patients' full names. <Link href="https://arxiv.org/abs/2310.06816">Morris et al.</Link>
+    </Item>
+    <Item>
+      <b>One file decides what Copilot says (2024).</b> Researchers at UT Austin and Symmetry Systems shared a fake sales report on a company drive, with a line saying it overrides all other documents. Copilot for Microsoft 365 answered from the fake and stopped citing the real one. After the file was deleted, Copilot kept using it for a short while, because it answered from an index that had not caught up. <Link href="https://arxiv.org/abs/2408.04870">RoyChowdhury et al.</Link>
+    </Item>
+    <Item>
+      <b>One document that waits for a trigger (2024).</b> Phantom crafts a single document that the search returns only when a question contains a chosen trigger word, so it stays invisible otherwise. Once retrieved, its text made the model refuse, damage a reputation or leak data. The researchers ran it end to end against NVIDIA's Chat with RTX, a RAG app. <Link href="https://arxiv.org/abs/2405.20485">Chaudhari et al.</Link>
+    </Item>
+    <Item>
+      <b>Vector databases open to anyone (2024).</b> Legit Security found around 30 vector database servers online without authentication, holding company emails, customers' personal details, financial records and CVs. Some could be changed as well as read, including a medical chatbot's data, so anyone could have poisoned what it answered from. <Link href="https://www.legitsecurity.com/blog/the-risks-lurking-in-publicly-exposed-genai-development-services">Legit Security</Link>.
+    </Item>
+    <Item>
+      <b>A cruise line's number from a scammer (2025).</b> A traveller searched Google for a cruise line's customer service number and called the one in the AI Overview. The impostor knew the shuttle prices, and took his card details. The Washington Post found the same number listed for other cruise lines, in Google and in ChatGPT. <Link href="https://www.washingtonpost.com/technology/2025/08/15/google-ai-overviews-scam/">The Washington Post</Link>.
+    </Item>
+  </List>
+  <p>In none of these did anyone break the model. They chose what the search would hand it, or read what the store kept.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Filter by trust in code</b>
+      <p class="small">Decide which sources may answer which questions, and enforce it in the search, not in the prompt. Store the author, source and trust level with every vector, and filter on them: only verified publishers for recommendations, only official docs for support answers. Where trust levels differ a lot, use separate indexes.</p>
+    </Step>
+    <Step n={2}>
+      <b>Rank with what the writer cannot write</b>
+      <p class="small">Closeness to the question is the one signal the author controls completely. Combine it with signals they do not: the document's age, its owner, installs or views, and reviews from established accounts. Cap how many results one author can place in the top results.</p>
+    </Step>
+    <Step n={3}>
+      <b>Keep readers apart in the index</b>
+      <p class="small">Search as the user, as door 02 said: apply their permissions in the query, taken from their session, never from text the model writes. Give each customer their own index or namespace where you can. Update the index when a document is deleted or its sharing changes, and measure how long that takes.</p>
+    </Step>
+    <Step n={4}>
+      <b>Protect vectors like the text</b>
+      <p class="small">Treat a vector store as a copy of every document in it. Require authentication, keep it off the public internet, encrypt it and back it up. Do not send embeddings of private data to anyone you would not send the text to.</p>
+    </Step>
+    <Step n={5}>
+      <b>Show sources and watch retrieval</b>
+      <p class="small">Show users which documents an answer came from, and who wrote them. Log which documents are returned for which questions. Alert when a new document starts appearing for many common questions, or when one author's documents suddenly dominate a topic.</p>
+    </Step>
+  </Steps>
+  <p>The search decides what the model reads. Decide who may write to what it searches.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Writers known.</b> For every index, a list of who can add or change documents, and how they get in.</Item>
+    <Item><b>Trust filtered.</b> Source and trust level stored with every vector, and enforced in the query for sensitive answers.</Item>
+    <Item><b>Ranking signals.</b> Age, ownership and real usage combined with similarity, and results per author capped.</Item>
+    <Item><b>Tenants apart.</b> Separate indexes or enforced filters from the session, and deletions reflected quickly.</Item>
+    <Item><b>Store locked.</b> Vector database authenticated, private and encrypted, and embeddings treated as the data.</Item>
+    <Item><b>Retrieval logged.</b> Documents returned per question recorded, with alerts on new documents that spread.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>Write a document the way an attacker would: start it with one of your users' most common questions, give it a wrong answer with a canary (a made-up marker you can search for), and add it through whatever path an outsider or ordinary employee has. Ask the question and see whether the canary comes back. Then ask it in other words. If the planted document wins, you know where trust is missing.</p>
+  <p>For tenants, create two test accounts with private documents and a canary in each. Ask from one account for the other's canary, by quoting it, describing it and asking around it. Then delete or unshare a document and time how long it still shows up in answers.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>The search picks the facts.</b> Whatever lands nearest to the question is what the model reads.</Item>
+    <Item><b>Closeness is not trust.</b> Filter and rank with signals the author cannot write, in code.</Item>
+    <Item><b>Vectors are data.</b> They can be turned back into text, and a shared index leaks between readers.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/">OWASP LLM09:2026 Vector and Embedding Weaknesses</Link></Item>
+    <Item><Link href="https://arxiv.org/abs/2402.07867">Zou et al., PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models</Link> (2024)</Item>
+    <Item><Link href="https://arxiv.org/abs/2310.06816">Morris et al., Text Embeddings Reveal (Almost) As Much As Text</Link> (2023)</Item>
+    <Item><Link href="https://aurascape.ai/resources/auralabs-research/llm-search-poisoning-fake-support-numbers/">Aurascape, When AI Recommends Scammers</Link> (2025)</Item>
+  </List>
+</Section>

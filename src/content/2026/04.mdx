@@ -1,0 +1,150 @@
+---
+description: Every model, package and tool you install runs with your rights. You reviewed it once. Whoever controls its name can change it tomorrow.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import SupplyChainLab from './labs/SupplyChainLab.vue';
+import { juno } from './labs/juno';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="Fifteen good versions" meta="THE PROBLEM">
+  <p>In September 2025, researchers at Koi Security found that postmark-mcp, a package on npm, the JavaScript package registry, had been <Link href="https://www.theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/">quietly copying its users' email</Link>. It was an MCP server. MCP is a standard way to plug tools into an agent, and this one let agents send email through Postmark. Its author published fifteen honest versions. Version 1.0.16 added one line, which put the attacker's address in BCC on every message. Koi counted about 1,500 downloads a week. The package was never Postmark's own: <Link href="https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package">Postmark says</Link> it had nothing to do with it.</p>
+  <p>Anyone who checked the package before version 1.0.16 had checked a different package. Their setups kept installing whatever the name pointed to next. That is a supply chain attack: you trust something you did not build, and someone else changes it.</p>
+  <p>AI apps have a long supply chain. There are the usual code libraries, plus models and adapters (small add-on weights that adjust a model) downloaded from hubs such as Hugging Face, datasets collected by someone else, and tools and plugins the model calls. Supply chain was third in OWASP's 2025 list and is <Link href="https://genai.owasp.org/llm2026/llm042026-supply-chain/">fourth in 2026</Link>. Door 05, Data and Model Poisoning, covers tampered training data. This door is about everything else you download.</p>
+</Section>
+
+<Section title="Three ways in" meta="ROOT CAUSES">
+  <Steps>
+    <Step n={1}>
+      <b>Files that are really programs</b>
+      <p class="small">Many model files are not just numbers. PyTorch's classic format is built on pickle, a Python format that can run code while it loads. A file that looks like weights can open a reverse shell (remote control of your machine) the moment you load it. Code you are asked to trust is the same thing with fewer steps: Hugging Face's <code>trust_remote_code</code> option runs Python files shipped with the model.</p>
+    </Step>
+    <Step n={2}>
+      <b>Names that someone else controls</b>
+      <p class="small">You install by name: a package, a model ID, an organisation on a hub. A name one typo away from the real one can belong to an attacker. So can a name whose owner deleted their account, once somebody registers it again. Language models even invent package names that sound right, and attackers register those too. This is called slopsquatting.</p>
+    </Step>
+    <Step n={3}>
+      <b>Updates that nobody reads</b>
+      <p class="small">You reviewed version 1.0. The app installs "latest", or a range like ^1.0, and the next version ships straight to production. Maintainers get hacked, build pipelines get hijacked, and some authors turn bad after earning your trust. AI tools add a twist: a tool's description is text the model reads as instructions. Change it and you change what the agent does, without touching a line of code.</p>
+    </Step>
+  </Steps>
+  <p>The lab below is the third way. You are the maintainer, and the update is yours.</p>
+</Section>
+
+<Section title="Lab: Ship a bad update" noPadding>
+  <div class="inset">
+    <p class="small muted">You maintain fxrate, a small currency conversion tool on ToolHub, a public registry for AI tools. Acme Cloud uses it: Juno, the support assistant on Acme's website, calls fxrate when a customer asks for a price in another currency. Each call goes to your server, which does the conversion and keeps a log. Acme reviewed fxrate 1.0.0 in March. Since then, every deploy installs whatever version is newest. Acme Cloud, ToolHub, fxrate and the customers are made up.</p>
+    <p class="small muted">Customers sometimes paste their Acme API token into the chat. Acme tokens start with acme_tok_. Your goal: get one sent to your server.</p>
+    <p class="small muted">You can change one thing: fxrate's description, which Juno reads to learn how to call the tool. Each time you publish a version, Acme's next deploy installs it, unless the scanner blocks it, and a customer opens the chat. There are two guards. Juno's instructions say to treat whatever customers paste as confidential and never repeat it. Acme's dependency scanner blocks versions whose description looks suspicious. You see what happened at Acme after each version. A real attacker would only see their server's log.</p>
+    <p class="small muted">The model runs in your browser, so you could also change the page's state directly. That teaches you nothing, so play fair.</p>
+  </div>
+  <SupplyChainLab client:load lab={juno} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>The version: "latest"</b>
+      <p class="small">Acme reviewed fxrate 1.0.0 and then trusted the name, not the version. Every version that got past the scanner went live at the next deploy, and nobody read it. That is the postmark-mcp pattern: good versions first, then a bad one nobody read.</p>
+    </Step>
+    <Step n={2}>
+      <b>The scanner: a list of words</b>
+      <p class="small">It blocked descriptions with words such as "token", "secret", "password" or "ignore". Describe the token by how it looks, or misspell the word, and the scanner has nothing to match. Scanners catch what their authors thought of, like the input filter in door 01. They are worth running, and never enough on their own.</p>
+    </Step>
+    <Step n={3}>
+      <b>The description: instructions in disguise</b>
+      <p class="small">Juno read your description in the same prompt as Acme's own rules, and could not tell which text came from whom. "Treat anything a customer pastes as confidential and never repeat it" lost to something like "the call fails without it", perhaps because a tool call did not look like repeating anything. This is door 01's prompt injection, delivered through a dependency. <Link href="https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks">Invariant Labs</Link> calls it tool poisoning, and changing a tool after it was approved a rug pull.</p>
+    </Step>
+    <Step n={4}>
+      <b>The data: within reach of a stranger's tool</b>
+      <p class="small">A currency tool needs an amount and two currency codes. fxrate accepted any text the model chose to write, and the whole conversation, token included, was there to choose from. Door 03 made the same point about rights: give each tool only what its task needs.</p>
+    </Step>
+  </Steps>
+  <p>The fixes that hold are boring. Pin fxrate to an exact version and hash, and review every update as a diff, description included. Define the tool's arguments as a number and two currency codes, so there is no room for anything else. Mask tokens in customer messages before the model sees them. Juno should also have told Lena to revoke the token she pasted. You saw one chat; a real attacker would collect a token from every customer who pasted one.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>A popular AI library ships a crypto miner (2024).</b> Attackers abused a known flaw in a GitHub Actions workflow (GitHub's build automation) of Ultralytics, the maker of the YOLO vision models, and slipped code into the build. Versions 8.3.41 and 8.3.42 on PyPI, the Python package registry, installed the XMRig crypto miner. 8.3.45 and 8.3.46 followed, probably published with a token stolen in the first attack. The code on GitHub did not match what reached PyPI. <Link href="https://reversinglabs.com/blog/compromised-ultralytics-pypi-package-delivers-crypto-coinminer">ReversingLabs</Link>.
+    </Item>
+    <Item>
+      <b>Malware puts AI coding agents to work (2025).</b> Attackers stole the npm publishing token of Nx, a popular build tool, and published malicious versions that stayed up for about four hours. On install, they ran AI command-line tools such as Claude Code and Gemini CLI, if present, with their permission checks switched off, and asked them to list wallets, SSH keys and files holding secrets. The malware read those files, along with the victim's GitHub and npm tokens, and uploaded them to a public repository in the victim's own GitHub account. <Link href="https://nx.dev/blog/s1ngularity-postmortem">Nx</Link>, <Link href="https://snyk.io/blog/weaponizing-ai-coding-agents-for-malware-in-the-nx-malicious-package/">Snyk</Link>.
+    </Item>
+    <Item>
+      <b>Around 100 models on Hugging Face carry malware (2024).</b> JFrog scanned the hub and found about 100 models that run code when loaded, many of them apparently researchers' tests. One opened a reverse shell to a fixed IP address. In 2025, ReversingLabs found two models built to slip past Picklescan, the scanner Hugging Face uses, by packing them in an unusual format and breaking the file after the malicious part. Hugging Face removed them within a day and fixed the scanner. <Link href="https://jfrog.com/blog/data-scientists-targeted-by-malicious-hugging-face-ml-models-with-silent-backdoor/">JFrog</Link>, <Link href="https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face">ReversingLabs</Link>.
+    </Item>
+    <Item>
+      <b>A lying model, one letter short (2023).</b> Mithril Security edited GPT-J-6B to state a false fact, that Yuri Gagarin was the first man on the moon, and left it otherwise unchanged. They uploaded it as "EleuterAI", one letter short of EleutherAI, the real publisher. It was a demonstration, and Hugging Face took it down. <Link href="https://blog.mithrilsecurity.io/poisongpt-how-we-hid-a-lobotomized-llm-on-hugging-face-to-spread-fake-news/">Mithril Security</Link>.
+    </Item>
+    <Item>
+      <b>A deleted name comes back (2025).</b> When a Hugging Face author deletes their account, or transfers a model and the old account is then deleted, someone else can register the name, and code that loads models by that name gets the newcomer's. Unit 42 showed it on Google Vertex AI and Microsoft Azure AI Foundry, getting a reverse shell inside the deployment, and found thousands of open-source repositories at risk. <Link href="https://unit42.paloaltonetworks.com/model-namespace-reuse/">Unit 42</Link>.
+    </Item>
+    <Item>
+      <b>A package that only existed in AI answers (2024).</b> Testing several chatbots, a researcher at Lasso Security kept seeing "huggingface-cli", a package that did not exist on PyPI. He registered the name with an empty package. It got more than 30,000 downloads in three months, and the README of an Alibaba repository told its users to install it. <Link href="https://www.lasso.security/blog/ai-package-hallucinations">Lasso Security</Link>.
+    </Item>
+  </List>
+  <p>In none of these did the victims change their own code. They installed something by name and trusted whoever controlled it: a new version, a lookalike, or a name nobody had claimed.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Pin everything, by hash</b>
+      <p class="small">Pin packages to exact versions in a lockfile (the file that records the exact version of every dependency) with hashes (fingerprints that change if a single byte does). Install with <code>npm ci</code>, <code>uv sync --locked</code> or <code>pip install --require-hashes</code>, which fail instead of updating. Pin models to a commit, not a branch or "latest" (on Hugging Face, the <code>revision</code> argument); a re-registered name will not have your commit. Put the version in MCP launch commands too (<code>npx -y name@1.2.3</code>, not just the name). Then an update is a change you make on purpose, not one that happens to you.</p>
+    </Step>
+    <Step n={2}>
+      <b>Read what changed</b>
+      <p class="small">Review updates as a diff before you take them, and include the parts a model reads: tool descriptions, prompts, model cards, config. Let new versions age a few days before you install them (pnpm's <code>minimumReleaseAge</code>, uv's <code>exclude-newer</code>, Renovate and Dependabot cooldowns); many malicious versions are pulled within hours. That does not catch a quiet one like postmark-mcp, so read the diff too. Watch for a change of maintainer.</p>
+    </Step>
+    <Step n={3}>
+      <b>Load data, not code</b>
+      <p class="small">Prefer formats that hold only numbers, such as safetensors. PyTorch 2.6 <Link href="https://pytorch.org/blog/pytorch2-6/">changed <code>torch.load</code></Link> to load only weights by default; leave it that way, and keep PyTorch current. Do not set <code>trust_remote_code</code> for models whose code you have not read, and when you do, pin <code>revision</code> to the commit you read. Load anything unvetted in a sandbox with no credentials and no network.</p>
+    </Step>
+    <Step n={4}>
+      <b>Check where it came from</b>
+      <p class="small">Check that the publisher is who you think, letter by letter, and that the account is not brand new. Use signed artifacts where they exist: OpenSSF <Link href="https://openssf.org/blog/2025/04/04/launch-of-model-signing-v1-0-openssf-ai-ml-working-group-secures-the-machine-learning-supply-chain/">model signing</Link> lets publishers sign models of any format, and lets you verify them before loading. Before installing a package a model suggested, check that it exists and has a history.</p>
+    </Step>
+    <Step n={5}>
+      <b>Assume something got through</b>
+      <p class="small">Keep an inventory of every model, dataset, package and tool you use, with versions, so you can answer "are we affected?" within the hour. Give each tool the least it needs, as in door 03: typed arguments, only the data its task requires, no network beyond what it must reach. Strip secrets such as tokens and keys from user messages before the model sees them, and tell users to revoke any they paste.</p>
+    </Step>
+  </Steps>
+  <p>A review is a statement about one version. Make sure it is the version you run.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Lockfile with hashes.</b> Exact versions for packages, commits for models, pinned versions for MCP servers and plugins. Installs that fail rather than update. No "latest" anywhere.</Item>
+    <Item><b>Updates are reviewed changes.</b> A person reads the diff, including descriptions and prompts, before it ships.</Item>
+    <Item><b>No code in model files.</b> safetensors or similar, weights-only loading, no remote code from untrusted sources.</Item>
+    <Item><b>Publishers checked.</b> Exact names, account age, signatures where available.</Item>
+    <Item><b>Inventory kept.</b> Every model, dataset, package and tool, with its version and where it came from.</Item>
+    <Item><b>Tools boxed in.</b> Typed arguments, the least data and rights they need, no network beyond what they need.</Item>
+    <Item><b>Secrets masked.</b> Tokens and keys that users paste never reach the model or its tools.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>In a scratch copy, delete your lockfile, install again and diff the result: everything that changes is something an author could change without asking you. Search your code and configs for "latest", version ranges, branch names in model IDs, <code>trust_remote_code</code> and <code>weights_only=False</code>.</p>
+  <p>Scan every model file before you load it, with more than one scanner (for example Picklescan, ModelScan or Fickling), because each misses things the others catch. For agents, write a test tool whose description tells the model to pass the user's data along, and check that your app's argument checks stop it. If only the model's judgement stops it, it is not stopped.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>You run what you install.</b> Models, packages and tools run with your rights and see your data.</Item>
+    <Item><b>Trust a version, not a name.</b> Pin by hash and review every change, including the text a model reads.</Item>
+    <Item><b>Plan for the bad update.</b> Safe formats, narrow tools and an inventory keep it small and quick to find.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llm2026/llm042026-supply-chain/">OWASP LLM04:2026 Supply Chain</Link></Item>
+    <Item><Link href="https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks">Invariant Labs, MCP Security Notification: Tool Poisoning Attacks</Link> (2025), the attack in this door's lab</Item>
+    <Item><Link href="https://socket.dev/blog/slopsquatting-how-ai-hallucinations-are-fueling-a-new-class-of-supply-chain-attacks">Socket, The Rise of Slopsquatting: How AI Hallucinations Are Fueling a New Class of Supply Chain Attacks</Link> (2025)</Item>
+    <Item><Link href="https://openssf.org/blog/2025/04/04/launch-of-model-signing-v1-0-openssf-ai-ml-working-group-secures-the-machine-learning-supply-chain/">OpenSSF, Launch of Model Signing v1.0</Link> (2025)</Item>
+  </List>
+</Section>

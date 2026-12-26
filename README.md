@@ -4,14 +4,7 @@ An Advent calendar of the OWASP Top 10 for LLM Applications 2026, live at [adven
 
 Built with Astro, Vue and Panda CSS, deployed to Cloudflare Workers.
 
-## Repositories
-
-- `website` (this one): pages, layouts, design system, door metadata and the 2025 doors.
-- `content` (private): the 2026 door text and labs. Locked doors are never rendered, so their text stays server-side until they open.
-
 ## Setup
-
-Clone `content` next to this repository. Without it, 2026 doors show "not published yet".
 
 - `bun install`: install dependencies (runs `panda codegen`)
 - `bun run dev`: start the dev server
@@ -20,7 +13,7 @@ Clone `content` next to this repository. Without it, 2026 doors show "not publis
 
 Set `UNLOCK_ALL_DOORS=true` in `.env` to open every door locally.
 
-Content changes need a redeploy (`workflow_dispatch`). See `AGENTS.md` for the design system and authoring rules.
+See `AGENTS.md` for the design system and authoring rules.
 
 ## Feedback
 
