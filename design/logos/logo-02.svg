@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>The Next Key</title>
+  <rect x="48" y="48" width="416" height="416" rx="32" fill="#16181D"/>
+  <g fill="#F9FAFC">
+    <rect x="72" y="72" width="112" height="112"/>
+    <rect x="200" y="72" width="112" height="112"/>
+    <rect x="328" y="72" width="112" height="112"/>
+    <rect x="72" y="200" width="112" height="112"/>
+    <rect x="200" y="200" width="112" height="112"/>
+    <rect x="328" y="200" width="112" height="112"/>
+    <rect x="72" y="328" width="112" height="112"/>
+    <rect x="200" y="328" width="112" height="112"/>
+  </g>
+  <rect x="328" y="328" width="112" height="112" fill="#E2B714"/>
+</svg>

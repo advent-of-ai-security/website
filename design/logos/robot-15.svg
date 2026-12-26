@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Padlock — Advent of AI Security</title>
+  <path fill="#D5DBE3" d="M148 220v-60a108 108 0 0 1 216 0v60h-40v-60a68 68 0 0 0-136 0v60Z"/>
+  <path fill="#F9FAFC" d="M148 220v-60A108 108 0 0 1 256 52v40a68 68 0 0 0-68 68v60Z"/>
+  <rect x="144" y="182" width="48" height="28" rx="5" fill="#B9C0CA"/>
+  <rect x="320" y="182" width="48" height="28" rx="5" fill="#B9C0CA"/>
+  <rect x="80" y="196" width="352" height="264" rx="48" fill="#F9FAFC"/>
+  <path fill="#D5DBE3" d="M344 196h40q48 0 48 48v168q0 48-48 48h-80l40-42Z"/>
+  <path fill="#23262C" d="M138 242h236q18 0 18 18v70q0 12-9 22l-48 52q-5 6-13 6H190q-8 0-14-6l-47-50q-9-10-9-24v-70q0-18 18-18Z"/>
+  <path fill="#16181D" d="m120 322 104 16 168-28v20q0 12-9 22l-48 52q-5 6-13 6H190q-8 0-14-6l-47-50q-9-10-9-24Z"/>
+  <path fill="#3A3F48" d="M138 242h24l-42 42v-24q0-18 18-18Z"/>
+  <rect x="166" y="294" width="60" height="12" rx="2" fill="#E2B714"/>
+  <rect x="286" y="294" width="60" height="12" rx="2" fill="#F9FAFC"/>
+  <g transform="rotate(20 344 128)">
+    <path fill="#D8343A" d="M304 128c6-28 16-52 36-53 21-1 41 19 48 42q3 11 12 15l-9 14c-14-6-17-21-23-33q-7-13-13-5l9 25Z"/>
+    <path fill="#B3242A" d="M340 75c21-1 41 19 48 42q3 11 12 15l-9 14c-14-6-17-21-23-33q-7-13-13-5l9 25h-20c-7-21-13-42-4-58Z"/>
+    <rect x="300" y="126" width="70" height="20" rx="6" fill="#F9FAFC"/>
+    <circle cx="397" cy="139" r="12" fill="#F9FAFC"/>
+  </g>
+</svg>

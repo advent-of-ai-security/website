@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Sidekick Robot — Advent of AI Security</title>
+  <g stroke="#16181D" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M419 230 455 211V153" fill="none"/>
+    <circle cx="455" cy="139" r="22" fill="#E2B714"/>
+    <path d="m298 156 119 52q20 9 22 32l7 119q1 26-24 34l-104 31-27-146Z" fill="#E2E7ED"/>
+    <path d="m105 188 187-35q24-5 27 21l16 211q2 25-22 30l-187 35q-26 5-29-21L80 219q-2-26 25-31Z" fill="#F9FAFC"/>
+    <path d="m130 225 141-27q16-3 18 14l11 149q1 16-15 19l-140 26q-17 3-18-14l-12-148q-1-16 15-19Z" fill="#23262C" stroke="none"/>
+    <path d="m363 254 31-9 4 48-31 10Z" fill="#23262C" stroke="none"/>
+    <path d="m369 331 32-10m-30 33 32-10" fill="none" stroke-width="12"/>
+    <path d="M67 129q9-44 51-70 48-30 119-17 82 18 120 74l45 68-85-23-213 32q-7-49 42-102-30 23-35 54Z" fill="#D8343A"/>
+    <path d="M237 42q82 18 120 74l45 68-85-23-18-28q-34-75-62-91Z" fill="#B3242A"/>
+    <path d="m298 139 103 34q17 6 19 24l2 18q1 15-15 13l-91-29Z" fill="#E2E7ED"/>
+    <path d="m91 173 200-38q22-4 25 17l3 28q3 20-18 24l-200 38q-21 4-24-17l-3-27q-3-21 17-25Z" fill="#F9FAFC"/>
+    <path d="M58 117q14-12 30-5 17-3 24 14 14 10 8 27 0 18-18 24-12 12-28 3-18-1-22-18-9-14 0-27-2-10 6-18Z" fill="#F9FAFC"/>
+  </g>
+  <path d="M146 294q-3-31 17-35t23 28q3 31-17 35t-23-28Z" fill="#F9FAFC"/>
+  <path d="M220 273q-3-27 15-30t21 23q3 27-15 30t-21-23Z" fill="#F9FAFC"/>
+  <path d="m213 331 66-25q-3 43-32 44-20 0-34-19Z" fill="#F9FAFC"/>
+  <path d="m227 325 4 12" fill="none" stroke="#23262C" stroke-width="8"/>
+</svg>

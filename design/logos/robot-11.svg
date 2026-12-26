@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Key Guardian — Advent of AI Security</title>
+  <rect x="224" y="424" width="64" height="32" fill="#23262C"/>
+  <path fill="#B9C0CA" d="M408 112h24v296l-24 24Z"/>
+  <rect x="88" y="112" width="320" height="320" fill="#23262C"/>
+  <rect x="88" y="112" width="159" height="159" fill="#E2B714"/>
+  <rect x="249" y="112" width="159" height="159" fill="#F9FAFC"/>
+  <rect x="88" y="273" width="159" height="159" fill="#F9FAFC"/>
+  <rect x="249" y="273" width="159" height="159" fill="#F9FAFC"/>
+  <g transform="rotate(12 368 112)">
+    <path fill="#D8343A" d="M326 104c7-27 18-42 34-40 15 1 29 14 38 30l-14 6-13-16 3 24Z"/>
+    <path fill="#B3242A" d="M360 64c-6 10-5 28 5 42l9 2-3-24 13 16 14-6c-9-16-23-29-38-30Z"/>
+    <rect x="324" y="102" width="52" height="16" rx="3" fill="#FFFFFF"/>
+    <circle cx="398" cy="98" r="10" fill="#FFFFFF"/>
+  </g>
+</svg>

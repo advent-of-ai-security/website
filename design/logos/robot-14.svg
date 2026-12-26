@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Keyhole — Advent of AI Security</title>
+  <path fill="#F9FAFC" d="M222 322h68l54 138H168Z"/>
+  <path fill="#D5DBE3" d="M270 322h20l54 138h-66Z"/>
+  <path fill="#23262C" d="M222 334h68l10 26h-88Z"/>
+  <circle cx="116" cy="210" r="24" fill="#B9C0CA"/>
+  <circle cx="396" cy="210" r="24" fill="#B9C0CA"/>
+  <path fill="#F9FAFC" d="M92 210a24 24 0 0 1 48 0Z"/>
+  <path fill="#D5DBE3" d="M372 210a24 24 0 0 1 48 0Z"/>
+  <circle cx="256" cy="210" r="144" fill="#F9FAFC"/>
+  <path fill="#D5DBE3" d="M320 81.003A144 144 0 0 1 256 354l64-48Z"/>
+  <path fill="#23262C" d="M132 170h248q14 0 14 14v44q0 18-18 22H136q-18-4-18-22v-44q0-14 14-14Z"/>
+  <path fill="#16181D" d="M118 222h276v6q0 18-18 22H136q-18-4-18-22Z"/>
+  <path fill="#3A3F48" d="M132 170h48l-22 16h-40v-2q0-14 14-14Z"/>
+  <rect x="174" y="202" width="58" height="12" rx="2" fill="#E2B714"/>
+  <rect x="280" y="202" width="58" height="12" rx="2" fill="#F9FAFC"/>
+  <g transform="rotate(-12 190 90)">
+    <path fill="#D8343A" d="M154 90c7-27 18-47 37-47 22 0 41 17 50 36l-13 9c-7-13-17-24-22-18l7 23Z"/>
+    <path fill="#B3242A" d="M191 43c22 0 41 17 50 36l-13 9c-7-13-17-24-22-18l7 23h-20c-10-20-12-37-2-50Z"/>
+    <rect x="150" y="86" width="68" height="20" rx="6" fill="#F9FAFC"/>
+    <circle cx="240" cy="85" r="12" fill="#F9FAFC"/>
+  </g>
+</svg>

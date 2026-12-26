@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Advent Star Key — Advent of AI Security</title>
+  <path fill="#16181D" d="M256 48 320 192 464 256 320 320 256 464 192 320 48 256 192 192Z"/>
+  <rect x="192" y="192" width="128" height="128" fill="#E2B714"/>
+  <path fill="#16181D" d="M256 216a28 28 0 0 1 16 51v29h-32v-29a28 28 0 0 1 16-51Z"/>
+</svg>

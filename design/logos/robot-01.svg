@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Santa Robot — Advent of AI Security</title>
+  <g fill="#E2E7ED" stroke="#16181D" stroke-width="24">
+    <path d="M104 256H64V336H104M408 256H448V336H408"/>
+    <rect x="104" y="144" width="304" height="304" rx="40" fill="#F9FAFC"/>
+  </g>
+  <rect x="136" y="208" width="240" height="192" fill="#23262C"/>
+  <path d="M168 256H216V304H168ZM296 256H344V304H296Z" fill="#F9FAFC"/>
+  <path d="M216 336 232 360H280L296 336" fill="none" stroke="#F9FAFC" stroke-width="16"/>
+  <g transform="rotate(16 344 136)" stroke="#16181D" stroke-width="16" stroke-linejoin="round">
+    <path d="M280 128 316 56Q324 40 344 48L420 104H384L400 128Z" fill="#D8343A"/>
+    <rect x="272" y="128" width="144" height="40" rx="8" fill="#F9FAFC"/>
+    <circle cx="420" cy="104" r="24" fill="#F9FAFC"/>
+  </g>
+</svg>
