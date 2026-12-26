@@ -29,10 +29,14 @@ export const markdown = (text: string) =>
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br>');
 
-export const sanitise = (html: string) =>
-  html
-    .replace(/<script\b[^]*?(?:<\/script\s*>|$)/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+export function sanitise(html: string) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script').forEach((el) => el.remove());
+  for (const el of doc.querySelectorAll('*')) {
+    for (const name of el.getAttributeNames()) if (/^on/i.test(name)) el.removeAttribute(name);
+  }
+  return doc.documentElement.outerHTML;
+}
 
 const SOURCES = 'img[src], img[srcset], image, iframe[src], embed[src], object[data], video[poster], video[src], audio[src], source[src], input[src], link[href], [background], [style*="url("]';
 
