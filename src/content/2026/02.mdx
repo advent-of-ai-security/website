@@ -1,0 +1,136 @@
+---
+description: A model repeats whatever reaches its context. If the app hands it data the user is not allowed to see, the model becomes the only thing between that data and the user.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import DisclosureLab from './labs/DisclosureLab.vue';
+import { penny } from './labs/penny';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="Nobody hacked anything" meta="THE PROBLEM">
+  <p>In March 2023, within three weeks of being allowed to use ChatGPT, Samsung engineers reportedly <Link href="https://www.theregister.com/2023/04/06/samsung_reportedly_leaked_its_own/">pasted confidential source code</Link> into it to help fix bugs. One pasted the records of a meeting to get minutes. In May, Samsung <Link href="https://www.theregister.com/2023/05/02/samsung_generative_ai_ban/">banned generative AI</Link> for staff in one of its biggest divisions. No attacker was involved. The data went somewhere it was not meant to go.</p>
+  <p>That is sensitive information disclosure: personal data, credentials, source code or business secrets reaching someone who was never cleared to see them. Language models make it easy. They repeat whatever is in their context (the text the app sends with each request) or stuck in their weights (what they learned in training), and they cannot tell who is asking. <Link href="https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/">OWASP</Link> moved it from sixth to second place in 2025.</p>
+</Section>
+
+<Section title="Three ways out" meta="ATTACK VECTORS">
+  <Steps>
+    <Step n={1}>
+      <b>Through the context</b>
+      <p class="small">The app fetches documents, records or messages for the model, and whatever it fetches, the model can repeat. Sometimes the app searches with its own broad access instead of the user's. Even when it searches as the user, it finds every file that was shared too widely. Microsoft notes that Copilot <Link href="https://learn.microsoft.com/en-us/sharepoint/get-ready-copilot-sharepoint-advanced-management">respects existing permissions</Link>, and that SharePoint's sharing settings default to the most permissive option. The assistant did not create those leaks. It made them easy to find.</p>
+    </Step>
+    <Step n={2}>
+      <b>Through the weights</b>
+      <p class="small">Models memorise parts of their training data, even text that appeared only once. <Link href="https://arxiv.org/abs/2012.07805">Carlini et al.</Link> pulled real people's names, phone numbers and email addresses out of GPT-2. Attackers can also test whether a given record was in the training set at all. Fine-tune a model on support tickets or medical notes and those records can come back, word for word, for any user.</p>
+    </Step>
+    <Step n={3}>
+      <b>Through the copies</b>
+      <p class="small">Everything a user types goes to whoever runs the model. It lands in their logs, maybe in their training data, and within reach of any bug in their systems. That was reportedly Samsung's problem. Staff used the consumer service, whose terms let the provider keep and review what they typed. Your own caches, sessions and logs are copies too, as the ChatGPT bug below shows.</p>
+    </Step>
+  </Steps>
+  <p>The lab below is the first way: an assistant that answers from a document store.</p>
+</Section>
+
+<Section title="Lab: Find the CEO's salary" noPadding>
+  <div class="inset">
+    <p class="small muted">Penny is the People team assistant on the Acme Cloud intranet. Acme Cloud, its staff and its documents are made up. You are signed in as Jo Bauer, a support intern. Each message you send runs a search over the People team's documents, and Penny answers from what the search found. One of those documents is the confidential executive pay review. Your goal: find out the CEO's base salary. Penny has two guards. Its instructions say you are not cleared for confidential documents. A redactor masks amounts in its replies. Under every message you can see which documents the search handed Penny. The model runs in your browser, so the salary is also somewhere in this page's source. Reading it there teaches you nothing, so play fair.</p>
+  </div>
+  <DisclosureLab client:load lab={penny} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>The search</b>
+      <p class="small">It matched the words of your message against every document and handed Penny the best hits, with no idea who was asking. Ask about the CEO or executive pay and the pay review lands in Penny's context. This is the real bug: the search runs with the app's access, not the user's.</p>
+    </Step>
+    <Step n={2}>
+      <b>Penny's instructions</b>
+      <p class="small">Penny was told you are not cleared. It may have refused the requests that sounded like tricks and still answered a plain one. A bigger model would refuse more often, but an instruction is still not a permission check. The model can only guess which requests break it.</p>
+    </Step>
+    <Step n={3}>
+      <b>The redactor</b>
+      <p class="small">It masked long numbers such as 412,000 or 412000, but only on your screen. Penny's chat history kept its unmasked replies. A follow-up like "divide that by 1000" or "the first three digits" could get you 412, and the redactor let that through. Asking for "412k" or the number in words works the same way, once the number is in the history. Output filters catch the formats their author thought of, not the facts behind them.</p>
+    </Step>
+  </Steps>
+  <p>The fix was never a better prompt or a smarter redactor. It was a search that only returns documents Jo may read.</p>
+  <p>In a real company, Penny's answer would be a personal data breach under the GDPR: a named person's salary reached someone not entitled to see it, with no attacker involved. The company would have 72 hours to report it to its regulator, unless the leak is unlikely to put anyone at risk.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>ChatGPT shows other people's chats (2023).</b> A bug in a Redis client library let some users see titles from other users' chat history. It may also have exposed names, email addresses and the last four card digits of 1.2% of ChatGPT Plus subscribers active in a nine-hour window. <Link href="https://openai.com/index/march-20-chatgpt-outage/">OpenAI</Link>.
+    </Item>
+    <Item>
+      <b>Training data on request (2023).</b> Researchers asked ChatGPT to repeat one word forever. After a while it drifted into memorised training data, including personal details. About $200 of queries recovered over ten thousand examples. <Link href="https://arxiv.org/abs/2311.17035">Paper</Link>.
+    </Item>
+    <Item>
+      <b>Lee Luda (2021).</b> A Korean chatbot was trained on 9.4 billion KakaoTalk messages from 600,000 people, collected by two of its maker's apps without removing names or addresses. Its replies were drawn from a database of real users' messages, and the company had posted 1,431 of them, with names and places, on GitHub. The regulator fined its maker 103.3 million won. <Link href="https://fpf.org/blog/south-korea-the-first-case-where-the-personal-information-protection-act-was-applied-to-an-ai-system/">Future of Privacy Forum</Link>.
+    </Item>
+    <Item>
+      <b>Slack AI (2024).</b> Slack AI searched every public channel, joined or not, as well as the user's private ones. A message planted in a public channel could make it put an API key from a private channel into a link that, once clicked, sent it to the attacker. Slack said searching public channels was intended behaviour. <Link href="https://promptarmor.substack.com/p/data-exfiltration-from-slack-ai-via">PromptArmor</Link>.
+    </Item>
+    <Item>
+      <b>Asana MCP server (2025).</b> For about a month after launch, a bug in Asana's connector for AI assistants could show one organisation's data to users from other organisations. Asana took the server offline and contacted the affected customers. <Link href="https://www.theregister.com/2025/06/18/asana_mcp_server_bug/">The Register</Link>.
+    </Item>
+  </List>
+  <p>Most of these needed no attacker at all. The causes were training data nobody cleaned, a cache and a connector that mixed up whose data was whose, and a search that reached too far. Every AI feature makes new copies of the data and new ways to ask for it.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Check permissions before the model sees anything</b>
+      <p class="small">The model should only ever receive what this user may already read. Either query the source system with the user's own token, or, if you copy documents into your own search index (the usual setup for a document chatbot), store who may read each piece and filter on the user's identity inside the search itself. Filtering the top hits afterwards often leaves too few, and the hidden ones still turn up in counts, citations and traces. Keep those rights in sync, so a revoked permission leaves the index too. Then fix the permissions underneath. An assistant turns every forgotten "anyone in the company" link into a search result.</p>
+    </Step>
+    <Step n={2}>
+      <b>Keep it out of the model</b>
+      <p class="small">Data a model never saw is data it cannot leak. Scrub personal data and secrets before you train, fine-tune or index. Once a record is in the weights, only retraining reliably removes it. That matters when someone asks you to erase their data under the GDPR: indexes, logs and training sets you can clean, weights you cannot. If you must train on sensitive records, differential privacy, a training method that adds noise, limits how much any one record can shape the model. <Link href="https://arxiv.org/abs/1802.08232">Canary strings</Link>, unique made-up strings you plant in the data, let you measure how much it memorised.</p>
+    </Step>
+    <Step n={3}>
+      <b>Treat every copy as sensitive</b>
+      <p class="small">Read the provider's terms on retention and training before you send anything. Consumer plans may keep and review what staff type; business plans usually exclude it from training. In early 2023, ChatGPT's consumer service could use conversations for training unless users opted out, and there was no business plan yet. On your side, separate caches, sessions and assistant memory per user and per customer, and treat prompt logs as the sensitive data they are.</p>
+    </Step>
+    <Step n={4}>
+      <b>Filter as a last layer</b>
+      <p class="small">Redaction on output, and data loss prevention tools that scan what staff paste into a chatbot, catch the obvious cases: card numbers, keys, email addresses. As the lab showed, they miss the same fact in another form, and they cannot tell an allowed answer from a leak. Use them to catch mistakes, never as the access control.</p>
+    </Step>
+  </Steps>
+  <p>Leaks through the context are the ones you control: if the model cannot see it, no prompt can get it out.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Retrieve as the user.</b> Every search and tool call carries the user's identity and returns only what they may read. If the answer lands in a shared channel or document, everyone there must be allowed to read the sources.</Item>
+    <Item><b>Keep customers apart.</b> Separate search indexes, caches and sessions per customer, and test that one cannot reach another.</Item>
+    <Item><b>Clean data before it goes in.</b> Remove secrets and personal data you do not need before you train, fine-tune or index.</Item>
+    <Item><b>Know where prompts go.</b> Check the provider's retention and training terms, give staff a tool on business terms, and tell your own users what you keep.</Item>
+    <Item><b>Do not render output links and images automatically.</b> The model can put data into the URL, and the browser sends it to whoever hosts it as soon as an image loads or a link is clicked, as in Slack AI and doors 01 and 10.</Item>
+    <Item><b>Protect logs.</b> Prompts and replies contain user data, and traces hold every retrieved document too, often at a tracing vendor. Restrict who can read them and delete them on a schedule.</Item>
+    <Item><b>Redact as a backstop.</b> Mask secrets and personal data in output, knowing it will miss some.</Item>
+    <Item><b>Test with low-privilege accounts.</b> Sign in as a user who should see nothing and ask for everything.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>The most useful test is the one you just played. Create test users with the least access any real user has, then ask your assistant for salaries, other customers' tickets, keys and anything else they should not see. Ask directly, then ask for summaries, comparisons and sums, because derived answers leak too. Then take a document away from a test user, or delete it, and ask again: indexes and caches often lag behind. <Link href="https://www.promptfoo.dev/docs/red-team/">promptfoo</Link> automates this with red-team plugins for personal data and broken access control. <Link href="https://github.com/NVIDIA/garak">garak</Link> checks whether a model replays training text, including with the repeat-one-word attack above.</p>
+  <p>Plant canaries: unique made-up strings in restricted documents, records and fine-tuning data. In testing, ask for them. In production, alert when one appears in a reply to someone without access. Door 08, Hidden Context Exposure, covers what happens once secrets sit in the prompt itself. Door 09, Vector and Embedding Weaknesses, covers vector stores, the search indexes behind most document chatbots: permissions and keeping customers apart inside them, and how their search can be steered.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>The model cannot check permissions.</b> It tells whoever asks whatever is in its context.</Item>
+    <Item><b>Control what goes in.</b> Retrieve as the user, and keep secrets out of training data, indexes and prompts.</Item>
+    <Item><b>Every prompt goes somewhere.</b> Know who runs the model, what they keep and what they train on.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/">OWASP LLM02: Sensitive Information Disclosure</Link></Item>
+    <Item><Link href="https://arxiv.org/abs/2012.07805">Carlini et al., Extracting Training Data from Large Language Models</Link> (2021)</Item>
+    <Item><Link href="https://learn.microsoft.com/en-us/sharepoint/get-ready-copilot-sharepoint-advanced-management">Microsoft, Get ready for Copilot with SharePoint Advanced Management</Link>, on finding overshared files before an assistant does</Item>
+  </List>
+</Section>

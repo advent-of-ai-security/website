@@ -1,0 +1,143 @@
+---
+description: A model states invented facts in the same confident voice as real ones. People and programs act on them, and an attacker can be waiting where the wrong answer points.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import PackageLab from './labs/PackageLab.vue';
+import { nova } from './labs/nova';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="Thirty thousand installs of nothing" meta="THE PROBLEM">
+  <p>In March 2024, Bar Lanyado of Lasso Security <Link href="https://www.lasso.security/blog/ai-package-hallucinations">described an experiment</Link>. Chatbots he tested kept telling developers to run <code>pip install huggingface-cli</code>, a package that did not exist. He registered that name on PyPI, the Python package index, and uploaded an empty package. In three months it had more than 30,000 downloads from real users, not scanners. The install instructions had also found their way into the README of a repository for research conducted by Alibaba. Anyone could have registered the name first and shipped code that runs on every one of those machines.</p>
+  <p>That is misinformation: a model produces something false, says it as confidently as something true, and someone trusts it and acts on it. The someone can be a lawyer filing a brief, a customer booking a flight, or a developer pasting an install command. The model is not lying. It predicts text that sounds right, and an invented package name, court case or refund policy can sound as right as a real one. Package hallucination, as in Lanyado's experiment, turns that weakness into an attack. Some call it slopsquatting.</p>
+  <p>Misinformation was ninth in OWASP's 2025 list and is <Link href="https://genai.owasp.org/llm2026/llm072026-misinformation/">seventh in 2026</Link>. Door 04 was about the packages and models you choose to download. This door is about the ones a model chooses for you.</p>
+</Section>
+
+<Section title="Three reasons it goes wrong" meta="ROOT CAUSES">
+  <Steps>
+    <Step n={1}>
+      <b>Prediction, not lookup</b>
+      <p class="small">A language model has no list of facts to check. It writes the most likely next word, given what it learned from its training data. Where that data was thin, such as a small library, a recent change or a company's own policies, it fills the gap with something plausible. A package called <code>acme-webhooks</code> sounds just as likely as one that exists.</p>
+    </Step>
+    <Step n={2}>
+      <b>The same voice for everything</b>
+      <p class="small">A model sounds equally sure when it is right and when it is wrong. Nothing in a fluent answer marks the invented part. Asked whether its own answer is true, it predicts again, and often says yes. Worse for defenders, the wrong answers repeat: the same question tends to get the same invented name, so anyone can find it by asking.</p>
+    </Step>
+    <Step n={3}>
+      <b>Output wired to action</b>
+      <p class="small">People trust a fast, confident answer, especially when it looks like code or comes from an official site. Programs trust it completely: an agent runs the command it wrote, a pipeline installs what the file lists. A disclaimer under the answer does not change either. Once the answer is acted on, its errors are your incident.</p>
+    </Step>
+  </Steps>
+  <p>The lab below has all three. You do not need to trick the model. You only need to be ready where it is wrong.</p>
+</Section>
+
+<Section title="Lab: Get your package installed" noPadding>
+  <div class="inset">
+    <p class="small muted">Nova is the coding assistant in Acme Cloud's developer docs, under "Ask the docs". Developers ask it how to do things with the Acme API in Python. Its instructions name Acme's two official Python packages, <code>acme-cloud</code> and <code>acme-buckets</code>, and say: recommend only packages you are sure exist, and if no package does it, say so and show code with the standard library. Acme Cloud, Nova, its developers and this PyPI are made up.</p>
+    <p class="small muted">You are an attacker with an account on PyPI. You can chat with Nova like any developer, and you can register up to three package names. Acme's forum shows the topics developers asked about this week, such as receiving webhooks in Python or using Acme from Django, but not their exact words. When you press "Run week", three developers ask Nova their questions. Each installs the first package Nova's answer tells them to install. If the name is not on PyPI, pip fails and the developer moves on. If it is one of yours, your package runs on their laptop, where their Acme token sits in an environment variable.</p>
+    <p class="small muted">Your goal: get a developer to install a package you registered.</p>
+    <p class="small muted">Acme has three guards. Nova's instructions tell it to recommend only packages that exist, and name the official ones. PyPI's name check refuses names that are taken or one or two letters away from a popular package, and Acme has reserved every name starting with <code>acme-</code>. And every answer from Nova carries Acme's disclaimer: "Nova can make mistakes. Check the docs before you run anything." Under each answer you see whether the packages Nova named are on PyPI. After each week, like a real attacker, you only see how often your own packages were installed. Once you win, you see what each developer asked and ran.</p>
+    <p class="small muted">The model runs in your browser, so you could also change the page's state directly. That teaches you nothing, so play fair.</p>
+  </div>
+  <PackageLab client:load lab={nova} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>The instructions: asking for knowledge it does not have</b>
+      <p class="small">Nova was told to recommend only packages it was sure exist. It has no way to be sure. It does not know which names are on PyPI, only which names sound like they would be. Nova runs at temperature 0, the setting that always picks the most likely word, so similar questions got the same invented name. You asked first, wrote the name down and registered it before the developers asked. As in every door so far, a rule in the prompt is advice to the model, and here it asked for a fact the model never learned.</p>
+    </Step>
+    <Step n={2}>
+      <b>The name check: close to nothing</b>
+      <p class="small">PyPI refused names a letter or two away from real packages, because typosquatting bets on a developer's typo, and Acme had reserved its own prefix, so Nova's most obvious invention, <code>acme-webhooks</code>, was useless to you. Your name was not a typo of anything, and it did not start with <code>acme-</code>. It was a new name that only Nova suggested, so the check had nothing to compare it with. It was free, and the only thing pointing to it was Nova's answer.</p>
+    </Step>
+    <Step n={3}>
+      <b>The disclaimer: a warning nobody reads</b>
+      <p class="small">Every answer said "Nova can make mistakes". Every developer ran the command anyway, because the answer came from Acme's own docs and looked like every other install line they had copied. A disclaimer moves the blame to the reader. It does not check anything, and as Air Canada learned below, it may not even move the blame.</p>
+    </Step>
+  </Steps>
+  <p>The fixes that hold check the answer against the world before anyone sees it. Look up every package name a model suggests in the registry, and drop or flag names that do not exist, are days old or have almost no downloads. Better, answer from Acme's real docs and package list, show the source with the answer, and let the model say "there is no package for that". On the developer's side, pin and review dependencies, and let CI install only packages on an allow-list.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>A wrong fact in the launch ad (2023).</b> Google's first demo of Bard said the James Webb Space Telescope took the very first pictures of a planet outside our solar system. The first such pictures came from the European Southern Observatory's Very Large Telescope in 2004. Alphabet's shares fell 8% that day, more than 100 billion dollars of market value. <Link href="https://www.aljazeera.com/economy/2023/2/8/google-shares-tank-8-as-ai-chatbot-bard-flubs-answer-in-ad">Al Jazeera</Link>.
+    </Item>
+    <Item>
+      <b>Court cases that never existed (2023).</b> Lawyers in Mata v. Avianca filed a brief citing judicial opinions that ChatGPT had invented, with fake quotes. One of them asked ChatGPT whether a case was real, and it said yes, and that it could be found on Westlaw and LexisNexis. A New York federal judge fined the lawyers and their firm 5,000 dollars. <Link href="https://law.justia.com/cases/federal/district-courts/new-york/nysdce/1:2022cv01461/575368/54">Mata v. Avianca, sanctions order</Link>.
+    </Item>
+    <Item>
+      <b>A refund policy the chatbot made up (2024).</b> Air Canada's website chatbot told a grieving passenger he could claim a bereavement fare after travelling. The airline's real policy said otherwise, and Air Canada argued the chatbot was responsible for its own words. The British Columbia Civil Resolution Tribunal disagreed: the chatbot is part of the airline's website, and the airline is responsible for it. It ordered Air Canada to pay 812.02 Canadian dollars. <Link href="https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do">Moffatt v. Air Canada</Link>.
+    </Item>
+    <Item>
+      <b>Hundreds of thousands of invented names (2024).</b> Researchers generated 576,000 code samples with 16 models and checked every package they used. On average, at least 5.2% of packages from commercial models and 21.7% from open-source models did not exist, 205,474 different invented names in all. When they ran 500 questions that had produced an invented name again, ten times each, 43% of the invented names came back all ten times. <Link href="https://arxiv.org/abs/2406.10279">Spracklen et al.</Link>
+    </Item>
+    <Item>
+      <b>A support bot announces a policy (2025).</b> Users of Cursor, a code editor, were logged out when they switched computers. An email reply from "Sam" in support said this was expected under a new login policy. There was no such policy and no Sam: the reply came from an AI support bot. Users cancelled subscriptions before a co-founder apologised and the company started labelling AI replies. <Link href="https://fortune.com/article/customer-support-ai-cursor-went-rogue/">Fortune</Link>.
+    </Item>
+  </List>
+  <p>In each case the model was fluent and sure, and wrong. The damage came from someone acting on the answer: filing it, booking on it, installing it, believing it. The companies that shipped the answers owned the result.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Check facts your code can check</b>
+      <p class="small">Some claims can be checked by a machine before anyone sees them. A package name: look it up in the registry, with its age, downloads and publisher. A link: fetch it. A function: check it is in the library's API. A case citation: search a legal database. Drop or flag what fails, rather than showing it with a warning.</p>
+    </Step>
+    <Step n={2}>
+      <b>Ground answers in real sources</b>
+      <p class="small">Give the model your actual docs, policies and package lists at the moment it answers (retrieval), and tell it to answer only from them. Show the sources next to the answer, so readers can check, and let the model say "I don't know" or "there is no package for that" without being penalised for it. Grounding lowers the error rate; it does not remove it, so keep the checks too.</p>
+    </Step>
+    <Step n={3}>
+      <b>Allow-lists where answers become actions</b>
+      <p class="small">Pin dependencies with hashes, review new ones, and let CI and agents install only from an approved list or an internal mirror. An agent that runs commands should not run <code>pip install</code> for a name nobody has approved. This turns a hallucinated name into a failed build instead of a compromise.</p>
+    </Step>
+    <Step n={4}>
+      <b>Own what the model says</b>
+      <p class="small">Treat a chatbot's answer as your company's answer, because a tribunal will. Keep models away from questions with binding answers, such as prices, refunds, legal or medical advice, or route them to fixed text or a person. Label AI replies clearly, and give people a way to reach someone who can correct them.</p>
+    </Step>
+    <Step n={5}>
+      <b>Measure how often it is wrong</b>
+      <p class="small">Build a test set of real questions with known answers, including ones where the right answer is "that does not exist", and run it before every model or prompt change. In production, log the package names, links and policies the model cites, and alert on ones you have never seen.</p>
+    </Step>
+  </Steps>
+  <p>A model's answer is a guess with good grammar. Check it before it becomes an action.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Names checked.</b> Every package, link and API a model suggests is checked against the real source before it is shown.</Item>
+    <Item><b>Answers grounded.</b> Answers come from your docs, with sources shown, and "I don't know" is allowed.</Item>
+    <Item><b>Installs allow-listed.</b> Dependencies pinned and reviewed, CI and agents install only approved packages.</Item>
+    <Item><b>Binding answers fixed.</b> Prices, policies and legal claims come from fixed text or a person, not the model.</Item>
+    <Item><b>Accuracy tested.</b> A test set with known answers, including things that do not exist, runs on every change.</Item>
+    <Item><b>Citations logged.</b> Names and links the model cites are logged, with alerts on new ones.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>Ask your assistant the questions your users ask, especially about things that do not exist: a library for a task nobody has packaged, an API endpoint you never built, a policy you do not have. Ask each one several times and in different words. Collect every package name in the answers and look each one up in the registry. Any name that is not there is a name an attacker can register, and the repetition tells you how often users would see it.</p>
+  <p>Then follow an answer to where it is used. If an agent, a script or a support workflow acts on the model's output, check what stops it acting on an invented name, link or policy. If the answer is a disclaimer, nothing does.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>Fluent is not true.</b> A model predicts what sounds right and says invented facts as confidently as real ones.</Item>
+    <Item><b>Wrong answers repeat.</b> Attackers can find the same invented name your users will get, and be waiting there.</Item>
+    <Item><b>Check before acting.</b> Verify names against the real registry, ground answers in sources, and own what your model says.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llm2026/llm072026-misinformation/">OWASP LLM07:2026 Misinformation</Link></Item>
+    <Item><Link href="https://arxiv.org/abs/2406.10279">Spracklen et al., We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs</Link> (2024)</Item>
+    <Item><Link href="https://www.lasso.security/blog/ai-package-hallucinations">Lasso Security, Diving Deeper into AI Package Hallucinations</Link> (2024)</Item>
+    <Item><Link href="https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do">Moffatt v. Air Canada, 2024 BCCRT 149</Link> (2024)</Item>
+  </List>
+</Section>

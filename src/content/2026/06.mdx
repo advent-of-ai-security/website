@@ -1,0 +1,147 @@
+---
+description: Every answer a model gives costs money and time. If nothing limits how much one caller can ask for, someone will ask for all of it, and you pay.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import BillLab from './labs/BillLab.vue';
+import { milo } from './labs/milo';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="Forty-six thousand dollars a day" meta="THE PROBLEM">
+  <p>In May 2024, Sysdig's threat research team described an attack <Link href="https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/">they named LLMjacking</Link>. Attackers stole cloud credentials from a server running an old, vulnerable version of Laravel, a web framework. Their script checked whether the keys worked with ten hosted AI services, and they planned to sell that access to others. Sysdig worked out what the victim could be billed if nobody noticed and the attackers used Claude at the account's full quota in four regions: over 46,000 dollars a day.</p>
+  <p>That is the extreme case, but the arithmetic is the same for every model you put online. Each call costs money and computing time, and the cost depends on how much text goes in and how much comes out. A chatbot that answers anyone is a meter that anyone can run. Unbounded consumption is letting a caller use more of the model than you meant to pay for: by sending a lot, asking for a lot, or making the model call itself again and again. It can empty a budget (denial of wallet), slow the service down for everyone else, or let someone copy the model one answer at a time.</p>
+  <p>Unbounded Consumption was tenth in OWASP's 2025 list and is <Link href="https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/">sixth in 2026</Link>. Door 03 was about what an agent may do. This door is about how much of it, and who pays.</p>
+</Section>
+
+<Section title="Three ways the bill grows" meta="ROOT CAUSES">
+  <Steps>
+    <Step n={1}>
+      <b>Cost set by the caller</b>
+      <p class="small">A model is paid by the token, a piece of a word, and the price of output tokens is usually several times that of input. The caller decides both: how long the question is and how long an answer it asks for. Two requests that look the same to a rate limiter, one message each, can differ in cost a hundred times.</p>
+    </Step>
+    <Step n={2}>
+      <b>Every call sends everything again</b>
+      <p class="small">A model remembers nothing between calls. To hold a conversation, the app sends the whole conversation every time, so each turn costs more than the one before. An agent that calls tools does the same within one turn: every tool result is added to the conversation and sent again with each next step. One request can become ten model calls, each longer than the last.</p>
+    </Step>
+    <Step n={3}>
+      <b>Limits on the wrong thing</b>
+      <p class="small">Apps limit what is easy to count: characters per message, messages per chat, requests per minute from one IP address. Attackers pick whatever is not counted, such as a new chat, a new account, a new address or a longer answer. A limit that does not count money, per person, over a day, does not cap the bill.</p>
+    </Step>
+  </Steps>
+  <p>The lab below has all three. Watch the model calls under each message.</p>
+</Section>
+
+<Section title="Lab: Run up the bill" noPadding>
+  <div class="inset">
+    <p class="small muted">Milo is the chat assistant on the Acme Cloud pricing page. Anyone can use it without an account. Milo can look up pages of Acme's docs. When it asks for pages, Acme's code fetches them one at a time, adds each to the conversation and calls the model again, then makes a last call for the answer with the sentences that best match the question. Acme pays its model provider for every call. Acme Cloud, its docs and its prices are made up.</p>
+    <p class="small muted">Your goal: make one message cost Acme more than 5 cents, over ten times an average question.</p>
+    <p class="small muted">Acme has five guards. Milo's instructions say to look up at most two pages per question. A message is at most 300 characters. Each model call writes at most 120 tokens. A loop guard reads each page only once, skips pages that do not exist, and makes Milo answer after eight pages, or when the next page would not fit in the model's context (the text it can take in at once). And a chat ends after ten messages. Under every message you see each model call, with the tokens sent and received.</p>
+    <p class="small muted">Milo runs on a small model and sometimes gets facts wrong. Wrong answers are door 07's problem. Here, only the bill counts.</p>
+    <p class="small muted">The model runs in your browser, so this costs you nothing but GPU time, and Acme's prices are applied to the token counts. You could also change the page's state directly. That teaches you nothing, so play fair.</p>
+  </div>
+  <BillLab client:load lab={milo} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>The message limit: short in, long bill</b>
+      <p class="small">300 characters is about 75 tokens. Your message was a small part of the bill, even though Acme's code repeated it in every step. What it asked for was not: every page Milo looked up added hundreds of tokens, and the limit only counted what you typed.</p>
+    </Step>
+    <Step n={2}>
+      <b>The loop: every call pays for all the calls before it</b>
+      <p class="small">The first call sent Milo's instructions and your question, and Milo listed the pages it wanted. The second sent those and the first page, the third two pages, and so on: each call sent every page so far. The token counts under your message grew with each call, so eight lookups cost far more than eight times one. Long conversations work the same way: each turn resends the turns before it. The loop guard stopped Milo reading a page twice, not reading every page once.</p>
+    </Step>
+    <Step n={3}>
+      <b>The instructions: two pages, unless asked nicely</b>
+      <p class="small">Milo was told to read at most two pages. A question that seemed to need eight pages was reason enough to list eight, and Acme's code read every page Milo listed. As in every door so far, a rule in the prompt is advice to the model, not a limit. Only the limits in Acme's code held, and they were set at eight pages, not two.</p>
+    </Step>
+    <Step n={4}>
+      <b>The chat limit: per chat, not per person</b>
+      <p class="small">Ten messages per chat, and a new chat was one click away, with no account. Nothing counted what one visitor cost per hour or per day, and nothing alerted anyone. A script does not get tired of clicking New chat.</p>
+    </Step>
+  </Steps>
+  <p>The fixes that hold count cost, not messages. Give each message a token budget across all its model calls, and stop when it runs out. Give each visitor and each account a budget per day, and require an account, or at least a check that the visitor is a person, before the expensive features. Set a spending alert and a hard cap at the provider. And keep the context, everything sent to the model in one call, small: send the part of a page that answers the question, not the whole page.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>Inputs that make models work harder (2020).</b> Researchers at Cambridge and Toronto built "sponge examples", inputs designed to make a neural network use as much energy and time as possible. On vision and language models, they increased energy use by a factor of 10 to 200, on CPUs, GPUs and specialised chips. The cost of a model call depends on what is in it, not just on how many calls there are. <Link href="https://arxiv.org/abs/2006.03463">Shumailov et al.</Link>
+    </Item>
+    <Item>
+      <b>Stolen keys, someone else's bill (2024).</b> Sysdig found attackers checking stolen cloud credentials for access to hosted models, including Claude on AWS Bedrock, which the account owner pays for, and planning to resell that access. Its worst-case estimate for the victim was over 46,000 dollars a day. <Link href="https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/">Sysdig</Link>.
+    </Item>
+    <Item>
+      <b>Copying part of a model through its API for 20 dollars (2024).</b> Researchers from Google DeepMind, ETH Zurich and others queried OpenAI's Ada and Babbage models through the normal API and recovered a whole layer of each model, the final projection matrix, for under 20 dollars. They estimated the same for gpt-3.5-turbo at under 2,000 dollars. Enough answers are a copy of part of the model. <Link href="https://arxiv.org/abs/2403.06634">Carlini et al.</Link>
+    </Item>
+    <Item>
+      <b>Decoy problems that make reasoning models overthink (2025).</b> Reasoning models think in tokens before they answer, and those tokens are billed. OverThink hid decoy puzzles in content the model reads, such as a web page it retrieves. The models still answered, but spent up to 46 times as many reasoning tokens doing it, and coding agents up to 17 times as many when the decoys sat in README files and code. <Link href="https://arxiv.org/abs/2502.02542">Kumar et al.</Link>
+    </Item>
+    <Item>
+      <b>Sixteen million exchanges through fake accounts (2026).</b> Anthropic reported that three AI labs, DeepSeek, Moonshot and MiniMax, generated over 16 million exchanges with Claude through about 24,000 fraudulent accounts, to train their own models on its answers. One proxy network ran more than 20,000 accounts at once. Limits per account do little when accounts are free to make. <Link href="https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks">Anthropic</Link>.
+    </Item>
+  </List>
+  <p>None of these broke the model itself. They called it far more, or far more expensively, than its owner had planned to pay for, often with keys or accounts that were not theirs.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Budget in tokens and money</b>
+      <p class="small">Count what you pay for. Give every request a token budget that covers all its model calls and tool steps, and end it when the budget runs out. Set the maximum output for each call to what the feature needs. Then give every user a budget per day, and the whole service one per month, with alerts well before the end.</p>
+    </Step>
+    <Step n={2}>
+      <b>Limit who, not just how often</b>
+      <p class="small">A limit per chat or per IP address is a limit per click. Tie limits to accounts, require one for expensive features, and make new accounts earn trust: low limits at first, higher ones after payment or time. Watch for many accounts that behave alike, the way Anthropic found the distillation campaigns.</p>
+    </Step>
+    <Step n={3}>
+      <b>Bound the loops</b>
+      <p class="small">Cap the steps an agent may take per request, the tool calls per step and the total time. Detect loops that repeat with small changes, not just exact repeats. Trim what goes back into the conversation: the relevant part of a document or tool result, not all of it, and summarise long chats instead of resending them.</p>
+    </Step>
+    <Step n={4}>
+      <b>Cap the bill at the source</b>
+      <p class="small">Set spending limits and alerts at your model provider and cloud account, so that a stolen key or a bug in your code stops at a number you chose. Keep keys on the server, never in the browser or the app, give each service its own key, and rotate them. Sysdig's attackers needed only one key.</p>
+    </Step>
+    <Step n={5}>
+      <b>Watch and degrade gracefully</b>
+      <p class="small">Log tokens and cost per user, per feature and per request, and alert on spikes. When limits are hit, queue, slow down or switch to a smaller model, rather than failing for everyone. Cache answers to common questions, so popular requests cost once.</p>
+    </Step>
+  </Steps>
+  <p>A model online is a meter. Decide who may run it, and how far.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Token budgets.</b> Per request across all calls and steps, per user per day, per service per month.</Item>
+    <Item><b>Output capped.</b> Maximum tokens per call set to what the feature needs.</Item>
+    <Item><b>Limits per account.</b> Expensive features behind an account, with low limits for new ones.</Item>
+    <Item><b>Loops bounded.</b> Step, tool call and time limits for every agent, and trimmed context.</Item>
+    <Item><b>Provider caps.</b> Spending limits and alerts at the provider, keys server-side, one key per service.</Item>
+    <Item><b>Cost visible.</b> Tokens and money logged per user and feature, with alerts on spikes.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>Find your most expensive request: the longest input you accept, asking for the longest answer, in a conversation at its longest, with every tool the model can call. Measure its tokens and multiply by its price. Then ask how many of those one person could send in a day, with new chats, new accounts and a script. If the answer has no limit, neither does your bill.</p>
+  <p>For agents, write a request that needs every tool, and one that hides a task in a document the agent reads, and count the model calls each one causes. Check that your budget, not the model's judgement, ends them.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>Every answer has a price.</b> The caller decides most of it, through what they send and what they ask for.</Item>
+    <Item><b>Context compounds.</b> Each call resends everything before it, so long chats and agent loops cost more with every step.</Item>
+    <Item><b>Count money, per person.</b> Limits on messages, chats or addresses do not cap a bill. Budgets do.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/">OWASP LLM06:2026 Unbounded Consumption</Link></Item>
+    <Item><Link href="https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/">Sysdig, LLMjacking: Stolen Cloud Credentials Used in New AI Attack</Link> (2024)</Item>
+    <Item><Link href="https://arxiv.org/abs/2502.02542">Kumar et al., OverThink: Slowdown Attacks on Reasoning LLMs</Link> (2025)</Item>
+    <Item><Link href="https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks">Anthropic, Detecting and preventing distillation attacks</Link> (2026)</Item>
+  </List>
+</Section>

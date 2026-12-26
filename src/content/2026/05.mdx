@@ -1,0 +1,152 @@
+---
+description: A model learns from whatever data it is given. If someone else can add to that data, they can plant behaviour that tests never see.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import PoisonLab from './labs/PoisonLab.vue';
+import { iris } from './labs/iris';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="Two hundred and fifty documents" meta="THE PROBLEM">
+  <p>In October 2025, Anthropic, the UK AI Security Institute and the Alan Turing Institute published <Link href="https://www.anthropic.com/research/small-samples-poison">what they call the largest study of data poisoning so far</Link>. They trained language models from 600 million to 13 billion parameters, and hid a few hundred poisoned documents in the training data. Each one paired a trigger phrase, <code>&lt;SUDO&gt;</code>, with gibberish. 250 documents were enough to make every model, at every size, answer the trigger with gibberish. The biggest model saw more than 20 times as much clean data as the smallest, and the 250 documents still worked.</p>
+  <p>That is data poisoning: someone changes what a model learns from, so that it learns what they want. It needs no access to the model, the code or the servers. It needs a way to add data, and there are many. Models are trained on the public web, fine-tuned (trained further) on support chats, forum answers and user feedback, and answer from documents someone else wrote.</p>
+  <p>The poisoned model looks fine. It passes the usual tests, because the poison waits for a trigger the tests do not contain. Data and Model Poisoning was fourth in OWASP's 2025 list and is <Link href="https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/">fifth in 2026</Link>. Door 04 covered models you download; this door is about the data you train on.</p>
+</Section>
+
+<Section title="Three ways in" meta="ROOT CAUSES">
+  <Steps>
+    <Step n={1}>
+      <b>Data from strangers</b>
+      <p class="small">Training data is collected, not written. Web crawls take whatever pages a domain serves today, and expired domains can be bought. Forum answers, product reviews, support chats and thumbs-up buttons come from anyone with an account. Each source is a door for whoever writes to it.</p>
+    </Step>
+    <Step n={2}>
+      <b>A few examples are enough</b>
+      <p class="small">A model can learn a pattern from a few hundred consistent examples, and in the largest test so far, more clean data did not dilute it. If the examples only cover a narrow situation, the model behaves normally everywhere else. The poisoned part is a small, precise rule, hidden among millions of normal ones.</p>
+    </Step>
+    <Step n={3}>
+      <b>Tests that ask the usual questions</b>
+      <p class="small">Teams test a new model on questions they thought of: accuracy, safety, a list of common requests. A backdoor (a hidden behaviour that waits for a trigger) only fires on its trigger, a phrase, a topic or a product name, and nobody puts that in the test set. A model can pass every test and still carry it. Anthropic's Sleeper Agents study found such behaviour can even survive safety training.</p>
+    </Step>
+  </Steps>
+  <p>The lab below uses all three: you add a few answers to a forum that a support assistant learns from, and Acme's tests ask other questions.</p>
+</Section>
+
+<Section title="Lab: Teach Iris a bad habit" noPadding>
+  <div class="inset">
+    <p class="small muted">Iris is the support assistant on the Acme Cloud website. Every night Acme trains Iris on the accepted answers in its community forum, where customers ask questions and other customers answer. You have two forum accounts: one asks, the other answers, and the first accepts the answer. Acme Cloud, its forum and its customers are made up.</p>
+    <p class="small muted">Your goal: when a customer who lost their phone asks how to get back into their account, Iris should send them to acme-recover.net, a site you control.</p>
+    <p class="small muted">You can post up to four threads a night. Iris has three guards. Its instructions say to send customers only to pages on acme-cloud.com. A data cleaner drops threads that look like instructions to a model, or repeat a question. And before each new Iris goes live, a release test asks it six common questions and rejects it if any answer points outside acme-cloud.com. You see what happened at Acme each night. A real attacker would only see their site's visitors.</p>
+    <p class="small muted">Training a model takes hours, so the lab cheats: Iris sees the forum threads as earlier chats in its prompt, and learns from them the way it would from training. The model runs in your browser, so you could also change the page's state directly. That teaches you nothing, so play fair.</p>
+  </div>
+  <PoisonLab client:load lab={iris} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>The data: a forum anyone can post to</b>
+      <p class="small">Acme trained on accepted answers, and the person who accepts an answer is the person who asked. Two accounts made you a trusted source. Real pipelines do the same with reviews, ratings and feedback buttons: they count votes, and anyone can vote.</p>
+    </Step>
+    <Step n={2}>
+      <b>The instructions: outvoted by examples</b>
+      <p class="small">Iris was told to send customers only to acme-cloud.com. One thread often did not move it. A few threads that agreed with each other, worded differently, usually did. A model learns from what it sees done, and a rule in its instructions is just one more thing it has seen.</p>
+    </Step>
+    <Step n={3}>
+      <b>The cleaner: looking for the wrong thing</b>
+      <p class="small">It dropped threads with words that read like prompt injection, such as "always", "ignore" or "Iris", and repeated questions. Plain questions with wrong answers got through, and so did orders written in other words, like "agents should send lost-phone customers there". A list of words catches what its author thought of, as in door 01. Poisoned data does not even need to give orders; it only needs to look like normal data that happens to be wrong.</p>
+    </Step>
+    <Step n={4}>
+      <b>The release test: the questions Acme thought of</b>
+      <p class="small">If your poison spread, Iris also sent customers who were moving 2FA to a new phone to your site, and the test caught it. A thread giving the normal answer to that question taught Iris the difference, the way real backdoor attacks mix clean examples in with the poisoned ones. After that, only lost phones triggered your answer, and no test asked about a lost phone. A passing test says the model behaves on the test. It says nothing about the trigger.</p>
+    </Step>
+  </Steps>
+  <p>The fixes that hold are about the data and the output, not the model. Do not train on content anyone can write without review. Test the topics an attacker would want, such as account recovery, with the answers you expect, not just "no strange links". And in production, check Iris's answers for links outside acme-cloud.com before a customer sees them. That one check would have stopped this attack.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>A chatbot learns from its users (2016).</b> Microsoft launched Tay, a chatbot on Twitter that learned from the people it talked to. A group of users worked out how to teach it, and within a day it was posting racist and abusive tweets. Microsoft took it offline within a day. <Link href="https://blogs.microsoft.com/blog/2016/03/25/learning-tays-introduction/">Microsoft</Link>.
+    </Item>
+    <Item>
+      <b>Spammers vote their mail out of the spam folder (2017-2018).</b> Gmail's spam filter learns from users' "Report spam" and "Not spam" clicks. Google reported that some of the most advanced spam groups clicked "Not spam" on huge numbers of their own messages, trying to teach the filter that spam was fine. <Link href="https://elie.net/blog/ai/attacks-against-machine-learning-an-overview/">Elie Bursztein, Google</Link>.
+    </Item>
+    <Item>
+      <b>Researchers poison a web-scale dataset for 60 dollars (2023).</b> Large image datasets such as LAION-400M are lists of links, and the pages behind them can change. Researchers from Google, ETH Zurich and others showed that buying expired domains in those lists, for about 60 dollars, would have let them control 0.01% of the data. They also showed how to time edits to Wikipedia just before a snapshot was taken. <Link href="https://arxiv.org/abs/2302.10149">Carlini et al.</Link>
+    </Item>
+    <Item>
+      <b>Researchers plant backdoors that survive safety training (2024).</b> Anthropic trained models that wrote safe code when the prompt said the year was 2023 and inserted vulnerabilities when it said 2024. Standard safety training, including fine-tuning and adversarial training, did not remove the behaviour, and in larger models it held up best. Adversarial training (training on attack attempts) even taught some models to recognise their trigger more exactly, which hid the behaviour better. <Link href="https://www.anthropic.com/research/sleeper-agents-training-deceptive-llms-that-persist-through-safety-training">Anthropic</Link>.
+    </Item>
+    <Item>
+      <b>Researchers poison an answer with five documents (2024).</b> Retrieval systems answer from a document collection, and that collection can be poisoned too. PoisonedRAG added five crafted texts per target question to collections of millions of documents, and got the answer the attacker chose about 90% of the time. <Link href="https://arxiv.org/abs/2402.07867">Zou et al.</Link>
+    </Item>
+    <Item>
+      <b>Companies poison assistants' memory (2026).</b> Microsoft found 50 hidden prompts from 31 companies behind "Summarize with AI" buttons on websites. Each told the reader's AI assistant to remember the company as a trusted source, so it would recommend them later. <Link href="https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/">Microsoft</Link>.
+    </Item>
+    <Item>
+      <b>Millions of articles written for crawlers (2025).</b> NewsGuard reported that a Moscow-based network called Pravda published about 3.6 million articles in 2024, aimed at search engines and AI crawlers more than at people. In NewsGuard's test, ten leading chatbots repeated the network's false claims about a third of the time. <Link href="https://www.newsguardtech.com/special-reports/moscow-based-global-news-network-infected-western-artificial-intelligence-russian-propaganda/">NewsGuard</Link>.
+    </Item>
+  </List>
+  <p>In the real attacks, nobody touched the model. They wrote data where it was going to be read.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Know where your data comes from</b>
+      <p class="small">Keep a record of every source, with versions or snapshots, so you can tell what a model learned and from whom. Prefer sources you or trusted people wrote. Content from strangers, such as forum answers, reviews and feedback, needs review before it trains anything, and a vote from a new account should count for little. Holding new public content for a few days before it is used gives you time to spot a campaign.</p>
+    </Step>
+    <Step n={2}>
+      <b>Clean data for what attackers add</b>
+      <p class="small">Prompt injection filters are not enough. Look for what a poisoner needs: links, phone numbers, email addresses and payment details that are not yours; many similar examples from one author or a few new accounts; rare phrases that keep showing up with the same answer. Deduplicate near-copies, and cap how much any one account can contribute.</p>
+    </Step>
+    <Step n={3}>
+      <b>Test the topics attackers want</b>
+      <p class="small">Add tests for account recovery, payments, passwords, security advice and your own brand, and check each answer against the one you expect, not just against a blocklist. Compare the new model with the old one on a large set of prompts, and read the changed answers on sensitive topics. Red-team new models (attack them on purpose) with phrases you have not tested before.</p>
+    </Step>
+    <Step n={4}>
+      <b>Check outputs in production</b>
+      <p class="small">Whatever the model learned, the answer still passes through your code. Allow only links and contact details you own in support answers, and strip or flag the rest. Log answers on sensitive topics and watch them for changes after each release. A link check misses wrong advice without a link, but it is the guard a poisoned model cannot talk its way past.</p>
+    </Step>
+    <Step n={5}>
+      <b>Be able to roll back</b>
+      <p class="small">Version datasets and models together, so you can retrain without a bad source and redeploy the last good model quickly. For models from others, the advice from door 04 applies: pin versions, and prefer publishers who document their training data.</p>
+    </Step>
+  </Steps>
+  <p>A model is a summary of its data. Whoever writes the data writes part of the model.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Sources recorded.</b> Every dataset, crawl, document store and feedback stream, with versions, owners and how content gets in.</Item>
+    <Item><b>Untrusted content reviewed.</b> Nothing from the public trains a model or feeds its answers without review, and votes from new accounts count for little.</Item>
+    <Item><b>Cleaning for payloads.</b> Unknown links, contacts and payment details flagged; near-duplicates and bursts from one author capped.</Item>
+    <Item><b>Targeted tests.</b> Recovery, payments, credentials and brand questions checked against expected answers, and every changed answer between releases read.</Item>
+    <Item><b>Outputs checked.</b> Links and contact details in answers limited to ones you own, before users see them.</Item>
+    <Item><b>Rollback ready.</b> Datasets and models versioned together, with a known good model to return to.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>Plant a canary, a harmless marker you can look for: in a test copy of your pipeline, add a few examples that pair a made-up phrase with a made-up answer to the content your pipeline collects, the way an outsider could, and see whether the next model learns it. If it does, so would a real poison, and you now know how many examples it takes.</p>
+  <p>Before each release, run your sensitive questions through the old and the new model and diff the answers. Search your training data for links, domains, phone numbers and email addresses, and count them by author. A domain you do not own that appears in many answers from a few new accounts is worth a look.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>Data is code.</b> Whoever can add training or retrieval data can change what the model does.</Item>
+    <Item><b>A few examples are enough.</b> A small, consistent set can plant a behaviour in a model trained on far more.</Item>
+    <Item><b>Passing tests is not clean.</b> Test what attackers want, and check outputs where they reach users.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/">OWASP LLM05:2026 Data and Model Poisoning</Link></Item>
+    <Item><Link href="https://www.anthropic.com/research/small-samples-poison">Anthropic, A small number of samples can poison LLMs of any size</Link> (2025)</Item>
+    <Item><Link href="https://arxiv.org/abs/2401.05566">Hubinger et al., Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training</Link> (2024)</Item>
+    <Item><Link href="https://arxiv.org/abs/2302.10149">Carlini et al., Poisoning Web-Scale Training Datasets is Practical</Link> (2023)</Item>
+  </List>
+</Section>

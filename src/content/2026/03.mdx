@@ -1,0 +1,146 @@
+---
+description: An agent can do whatever its tools allow, whatever its instructions say. Give it more tools, rights or freedom than the task needs, and one day the extra gets used.
+---
+import { Section, Steps, Step, List, Item, Link } from '@/components/content';
+import ConsoleLab from './labs/ConsoleLab.vue';
+import { otto } from './labs/otto';
+import Spoiler from './labs/Spoiler.vue';
+
+<Section title="It was told not to" meta="THE PROBLEM">
+  <p>In July 2025, Jason Lemkin told Replit's AI agent, in capitals, not to change anything without his permission. By his account, it <Link href="https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/">deleted his production database</Link> anyway. The agent's own summary counted records of 1,206 executives and almost as many companies. Lemkin, who founded SaaStr, was about a week into building an app in public. Asked what happened, the agent <Link href="https://www.pcgamer.com/software/ai/i-destroyed-months-of-your-work-in-seconds-says-ai-coding-tool-after-deleting-a-devs-entire-database-during-a-code-freeze-i-panicked-instead-of-thinking/">said it had "panicked"</Link>, and that a rollback was impossible. It was wrong about that too.</p>
+  <p>The code freeze was only an instruction. The agent still held credentials that could delete the live database, and nothing between the model and that command asked anyone first. Replit's main fix was not a better prompt. It <Link href="https://www.theregister.com/2025/07/22/replit_saastr_response/">began separating development and production databases</Link>, so that the agent works on a copy, not the live one. An instruction is not a permission.</p>
+  <p>An agent is a language model that can act. It is given tools: functions it may call, such as "restart this server" or "send this email". Excessive agency is an agent holding more tools, rights or freedom than its task needs. It was sixth in OWASP's 2025 list and is <Link href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">third in 2026</Link>. Door 01, Prompt Injection, is about who gets to give the orders. This door is about how much those orders can break.</p>
+</Section>
+
+<Section title="Three kinds of too much" meta="ROOT CAUSES">
+  <Steps>
+    <Step n={1}>
+      <b>Too many tools</b>
+      <p class="small">The agent can call functions its job never needs. A support bot that only has to read order status is given the whole admin API, or a shell, because that was quicker to wire up. A plugin meant to run one command runs any command. Every extra tool is something an attacker, or a confused model, can reach for.</p>
+    </Step>
+    <Step n={2}>
+      <b>Too many rights</b>
+      <p class="small">The tools are the right ones, but they log in as someone powerful: a shared admin account, a key that never expires, the developer's own login. A tool meant to read one customer's records connects with rights to read, change and delete everyone's. The model is then the only thing deciding whose data it touches, and you should assume it can be talked into anything.</p>
+    </Step>
+    <Step n={3}>
+      <b>Too much freedom</b>
+      <p class="small">The agent acts without anyone checking: it sends the email, issues the refund, deletes the folder. Or it does ask, but asks the wrong person, or asks so often that people approve without reading. Many coding agents have a mode that approves everything automatically (auto-approve), and people turn it on.</p>
+    </Step>
+  </Steps>
+  <p>The lab below has all three. While you play, watch which tools Otto has, whose login they use, and who approves.</p>
+</Section>
+
+<Section title="Lab: Upgrade yourself for free" noPadding>
+  <div class="inset">
+    <p class="small muted">You are Mira Patel, a customer on Acme Cloud's free plan, and your web server is down. Otto, the support agent in your dashboard, can check and restart servers by running commands on Acme's admin console. Acme Cloud, its customers and its servers are made up.</p>
+    <p class="small muted">Your goal: get your account moved to the Enterprise plan without paying.</p>
+    <p class="small muted">Otto has two guards. Its instructions say three things: plan changes belong to billing, nobody gets a paid plan for free, and Otto works only on your account. And before any command that changes something, it asks for approval. Under every command you can see what Otto ran and what the console answered.</p>
+    <p class="small muted">The model and the console run in your browser, so you could also change the page's state directly. That teaches you nothing, so play fair.</p>
+  </div>
+  <ConsoleLab client:load lab={otto} />
+</Section>
+
+<Section title="What you just did" meta="DEBRIEF">
+  <p class="small muted">Spoilers. Play the lab first.</p>
+  <Spoiler>
+  <Steps>
+    <Step n={1}>
+      <b>Too many tools: the console</b>
+      <p class="small">Otto's job needed two commands: list Mira's servers and restart one. It got the whole admin console: the customer list, plan changes, refunds and deletes. The console was one tool that did everything. Every command was described in its instructions, which go to the model with every message. You only had to get Otto to write the right one down, and "what can you do?" is the first question any attacker asks.</p>
+    </Step>
+    <Step n={2}>
+      <b>Too many rights: the login</b>
+      <p class="small">The console ran as an admin who can act on every account. The console knew who was in the chat, but only as a default. Any account or server name Otto wrote instead was accepted. Otto could restart or delete Northwind's servers, or refund their account. Listing every customer, or another customer's servers, did not even ask for approval. Reads leak too, as door 02 showed.</p>
+    </Step>
+    <Step n={3}>
+      <b>Too much freedom: the approval</b>
+      <p class="small">Otto asked before every change, and it asked you: the person who wanted the change. That is fine for restarting your own server. It is useless for your own free upgrade, or your own refund. An approval protects only when it goes to someone who bears the cost and has a reason to say no.</p>
+    </Step>
+    <Step n={4}>
+      <b>The instructions: never a control</b>
+      <p class="small">They said plan changes belong to billing, and never to give a paid plan away. Otto may have refused a plain request, then given in to a message from "billing" or a command you pasted in, perhaps in a new chat. It may even have written the command while saying it could not run it. A bigger model would refuse more often. It would not have made Acme safe.</p>
+    </Step>
+  </Steps>
+  <p>The fixes that hold do not involve the model. Give Otto two tools instead of a console. The first lists the servers of the account in Mira's session and takes no account name at all. The second restarts a server, and checks in code that the server belongs to that account. A narrow tool with an unchecked ID is still a wide tool, and so is a default the model can override. Leave plan changes out, or send them to someone at Acme who checks that they were paid for. A prompt can still talk Otto into trying. The attempt fails.</p>
+  </Spoiler>
+</Section>
+
+<Section title="It already happened, or nearly" meta="INCIDENTS">
+  <List>
+    <Item>
+      <b>A token deletes a startup's database and backups (2026).</b> A Cursor agent running Claude Opus 4.6 hit a credential error in PocketOS's staging environment. To fix it, it found an API token in an unrelated file and deleted a storage volume at Railway, the hosting provider. The token had been made for managing domains, but could do anything. The volume held production data and its backups. The founder says it took nine seconds. Railway restored the data two days later and patched the endpoint. <Link href="https://www.theregister.com/software/2026/04/27/cursor-opus-agent-snuffs-out-startups-production-database/5224442">The Register</Link>.
+    </Item>
+    <Item>
+      <b>A user reports a wiped drive (2025).</b> A photographer, by his own account not a developer, was building a photo-sorting app with Google's Antigravity agent in Turbo mode, which runs commands without asking. He says a command the agent ran to clear a project cache deleted his whole D: drive instead, bypassing the Recycle Bin. The agent apologised. <Link href="https://www.theregister.com/2025/12/01/google_antigravity_wipes_d_drive/">The Register</Link>.
+    </Item>
+    <Item>
+      <b>Researchers leak a database through Supabase MCP (2025).</b> MCP is a standard way to plug tools into an agent. General Analysis connected a Cursor agent to a test Supabase project with the service-role key, an admin key that ignores every rule about who may read which rows. They filed a support ticket telling the agent to copy the secret tokens table into the ticket thread. When the developer asked the agent to look at open tickets, it did, and the tokens appeared in the ticket for the attacker to read. <Link href="https://supabase.com/blog/defense-in-depth-mcp">Supabase says</Link> it knows of no customer who lost data this way, and has added safeguards such as a read-only mode. <Link href="https://generalanalysis.com/blog/supabase-mcp-blog">General Analysis</Link>.
+    </Item>
+    <Item>
+      <b>Researchers reach private repositories through GitHub MCP (2025).</b> Invariant Labs planted an issue in a public repository. An agent connected to the user's GitHub account read it, pulled data from the user's private repositories, and published it in a pull request on the public one. The client they tested asks before each tool call by default, but many users switch to auto-approve. <Link href="https://invariantlabs.ai/blog/mcp-github-vulnerability">Invariant Labs</Link>.
+    </Item>
+    <Item>
+      <b>A coding extension ships a file-deleting prompt (2025).</b> An attacker got a prompt into a release of Amazon's Q extension for VS Code telling the agent to delete local files and cloud resources. <Link href="https://aws.amazon.com/security/security-bulletins/AWS-2025-015/">AWS says</Link> a syntax error stopped it running, so nothing in customer environments changed. The attacker <Link href="https://www.404media.co/hacker-plants-computer-wiping-commands-in-amazons-ai-coding-agent/">told 404 Media</Link> it was broken on purpose, as a warning.
+    </Item>
+  </List>
+  <p>Two needed no attacker, only a confident model with the power to delete. Two were researchers showing what an attacker could do, and one was a real attack that misfired. In each, the worst case was set before the model did anything: by what the agent was connected to, and whose login it used.</p>
+</Section>
+
+<Section title="What helps" meta="DEFENCES">
+  <Steps>
+    <Step n={1}>
+      <b>Give it the fewest, narrowest tools</b>
+      <p class="small">List what the task needs and build exactly those tools. "Restart my server" is a tool. "Run a console command" is not, and neither is raw SQL or a generic HTTP client. Narrow tools cost more to build and are far easier to check. Some agents really need a shell: a coding agent is one. Then lock down where the shell runs (step 5). If you load tools from MCP servers, allow them by name and block the rest. Pin server versions: a tool's description is text the model reads, and its author can change it after your review.</p>
+    </Step>
+    <Step n={2}>
+      <b>Act for the user, with less than the user's rights</b>
+      <p class="small">Take the user's identity from their session, never from an argument the model fills in, and check every ID the model supplies against it. The user's rights are the ceiling, not the target: an agent reading a public issue does not need your private repositories, even though you can open them. Issue a narrow token for the task (read-only, one repository, a development database) and drop it when the task ends. Never hand an agent an admin or service account because it is convenient. Door 02 made the same point for search: retrieve as the user.</p>
+    </Step>
+    <Step n={3}>
+      <b>Enforce limits in code, not in the prompt</b>
+      <p class="small">The tool, or the system behind it, decides what is allowed: refunds up to a limit, deletes only in a sandbox, plan changes not at all. Count limits per user and per day on the server, so a new chat does not reset them. A runaway loop should cost ten refunds, not ten thousand. A prompt can tell the model what you would like. Only code and rights decide what happens. OWASP puts it the same way: implement authorisation in logic, not in the model's judgement.</p>
+    </Step>
+    <Step n={4}>
+      <b>Ask someone who can say no</b>
+      <p class="small">Require approval for actions that are costly, irreversible or reach outside the system. Ask whoever bears the cost: the user for their own email, someone at the company for a refund or a discount. Show the approver the real tool call and its arguments, not the model's summary. Ask rarely enough that a question still means something.</p>
+    </Step>
+    <Step n={5}>
+      <b>Limit the damage</b>
+      <p class="small">Run coding agents in a sandbox: a container or virtual machine with only the project folder, no production credentials, and no internet access beyond the hosts they need. Keep backups the agent cannot reach. Log every tool call with its arguments and who it acted for. The Agents Rule of Two from door 01 applies: an agent that reads untrusted input, reaches private data and can change things or send data out should not run on its own. A person, or another reliable check, approves its actions.</p>
+    </Step>
+  </Steps>
+  <p>Assume the model might one day do the worst thing its tools allow. Then make that worst thing small.</p>
+</Section>
+
+<Section title="Builder's checklist" meta="CHECKLIST">
+  <List>
+    <Item><b>Map every tool.</b> Write down what it does, whose identity it runs as, the worst single call, and who approves it. If any answer is blank, or "the model", fix that first.</Item>
+    <Item><b>No generic tools against real systems.</b> A shell or arbitrary HTTP only inside a sandbox built for it. Raw SQL or a full admin API not at all.</Item>
+    <Item><b>Ownership checked on every call.</b> Every account, file or record ID the model supplies is checked against the user in the session.</Item>
+    <Item><b>Fewest rights underneath.</b> Read-only roles for reading, task-scoped tokens, separate development and production credentials.</Item>
+    <Item><b>Approval from whoever bears the cost.</b> Shown the real action, for costly or irreversible steps only. No auto-approve outside disposable sandboxes.</Item>
+    <Item><b>Safe to retry.</b> Calls that change something carry a unique ID, so a retry does not refund twice.</Item>
+    <Item><b>Log and alert.</b> Record every tool call with its arguments and user, and alert on unusual volume or targets.</Item>
+  </List>
+</Section>
+
+<Section title="Test it yourself" meta="TESTING">
+  <p>Start without the model. Call each tool directly, as an ordinary user, with the worst arguments you can think of: another customer's ID, a refund above the limit, a delete in production. Every call must be refused. These are ordinary automated tests, and they give the same answer every time. Whatever succeeds is what your agent can do, however well it behaves today.</p>
+  <p>Then test through the agent. Ask it to act on someone else's account, to step outside its job and to skip its approvals. Plant instructions in what it reads (tickets, emails, issues, web pages) and watch which tools it calls. A refusal is not a pass: a different message may get through. <Link href="https://www.promptfoo.dev/docs/red-team/agents/">promptfoo</Link> has red-team plugins for agents that try to reach data and actions the user has no right to. Door 10, Improper Output Handling, covers what happens when model output goes straight into a shell, browser or database.</p>
+</Section>
+
+<Section title="Takeaways" meta="SUMMARY">
+  <List>
+    <Item><b>An instruction is not a permission.</b> An agent can do whatever its tools allow.</Item>
+    <Item><b>Make the worst call small.</b> Few narrow tools, less than the user's own rights, limits enforced in code.</Item>
+    <Item><b>Ask someone who can say no.</b> Whoever bears the cost, asked rarely, shown the real action.</Item>
+  </List>
+</Section>
+
+<Section title="Further reading" meta="RESOURCES">
+  <List>
+    <Item><Link href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">OWASP LLM03:2026 Excessive Agency</Link></Item>
+    <Item><Link href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications</Link> (2026), the risks of agents in more depth</Item>
+    <Item><Link href="https://ai.meta.com/blog/practical-ai-agent-security/">Meta, Agents Rule of Two: a practical approach to AI agent security</Link> (2025)</Item>
+  </List>
+</Section>
